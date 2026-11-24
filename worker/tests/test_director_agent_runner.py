@@ -1,0 +1,424 @@
+import httpx
+from openai import OpenAI
+import json
+import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+from uuid import uuid4
+
+from pydantic import ValidationError
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import sessionmaker
+
+from app.config import WorkerSettings
+from app.database import Base
+from app.director_agent import BOOT, DIAG, DirectorAgentRunner
+from app.director_model import DirectorModel
+from app.director_tools import TARGETS, ToolRegistry
+from app.guardrail_engine import GuardrailEngine
+from app.llm_client import LLMClient
+from app.main import AI_QUEUES, DIRECTOR_AGENT_QUEUE, _dispatch_task
+from app.models import (
+    AgentPatchProposal,
+    AgentRun,
+    AgentStepLedger,
+    AiTask,
+    KnowledgeChunk,
+    KnowledgeDocument,
+    MusicalFusionPlan,
+    MusicalProject,
+    MusicalScript,
+    RehearsalIssueLedger,
+    RehearsalReview,
+    RoleTrainingPlan,
+    SongAdaptation,
+    TeacherPreferenceMemory,
+)
+from app.rag.embedding import hash_vector
+
+
+GOAL = dict(
+    theme="杯花舞",
+    duration_minutes=12,
+    actor_count=8,
+    age_group="6-8岁",
+    stage_space="6m×8m普通教室",
+    style_requirements="乡土",
+    required_elements="山歌",
+    forbidden_content="不用真杯",
+    source_song="月光光",
+    rehearsal_days=3,
+    session_minutes=30,
+    training_focus="节奏",
+)
+REVIEW = dict(
+    event_date="2026-11-25",
+    observation_notes="第一幕群演进场拍点偏早。",
+    rehearsal_content="合排",
+    related_scene="第一幕",
+    strengths="主角台词清楚",
+    next_goal="复核进场节奏",
+)
+
+
+class RunnerTests(unittest.TestCase):
+    def setUp(self):
+        engine = create_engine("sqlite+pysqlite:///:memory:")
+        self.addCleanup(engine.dispose)
+        Base.metadata.create_all(engine)
+        self.sessions = sessionmaker(engine, expire_on_commit=False)
+        self.client = LLMClient(WorkerSettings(llm_mock_mode=True, rag_embedding_provider="mock_hash"))
+        self.runner = DirectorAgentRunner(self.client, self.sessions)
+        with self.sessions.begin() as db:
+            for corpus, code, title in [
+                ("hakka_culture", "HK-014", "杯花舞"),
+                ("child_stage_safety", "SF-010", "教室安全间距"),
+            ]:
+                doc = KnowledgeDocument(
+                    title=title,
+                    corpus_type=corpus,
+                    source_ref="课程资料",
+                    age_band="all",
+                    checksum_sha256=code.zfill(64),
+                )
+                db.add(doc)
+                db.flush()
+                db.add(
+                    KnowledgeChunk(
+                        document_id=doc.id,
+                        chunk_code=code,
+                        section_title=title,
+                        keywords=title,
+                        content=title,
+                        embedding_json=hash_vector(title),
+                    )
+                )
+            db.add(
+                TeacherPreferenceMemory(
+                    user_identifier="teacher",
+                    scope="musical",
+                    preference_key="short",
+                    rule_text="口令简短",
+                    evidence_count=2,
+                    confidence=0.5775,
+                )
+            )
+
+    def create(self, project=None):
+        with self.sessions.begin() as db:
+            run_id = uuid4()
+            task = AiTask(task_type="director_agent.run", business_id=run_id, trace_id="trace", input_snapshot={})
+            db.add(task)
+            db.flush()
+            run = AgentRun(
+                id=run_id,
+                task_id=task.id,
+                mode="rehearsal_diagnose_patch" if project else "project_bootstrap",
+                goal_input=REVIEW if project else GOAL,
+                project_id=project,
+                trace_id="trace",
+                created_by="teacher",
+            )
+            db.add(run)
+        return task.id, run_id
+
+    def test_bootstrap_repair_then_diagnose_and_idempotent_write_tool(self):
+        task, rid = self.create()
+        original = self.runner.model.respond
+        repair_inputs = []
+
+        def inject(action, compiled, tier, inputs):
+            result, usage = original(action, compiled, tier, inputs)
+            if action == "musical_script":
+                result["acts"][0]["duration_minutes"] += 9
+                result["acts"][0]["dialogues"][0]["role_name"] = "未登记演员"
+                result["acts"][0]["dialogues"][0]["stage_direction"] = "进行空中托举"
+            if action == "revise":
+                repair_inputs.append(json.loads(compiled["messages"][2]["content"])["scene_slice"])
+            return result, usage
+
+        with patch.object(self.runner.model, "respond", side_effect=inject):
+            self.runner.run(task, rid)
+        self.assertEqual(len(repair_inputs), 1)
+        self.assertEqual(set(repair_inputs[0]), {"action", "fields"})
+        with self.sessions() as db:
+            run = db.get(AgentRun, rid)
+            self.assertEqual((run.status, db.get(AiTask, task).status), ("SUCCEEDED", "SUCCESS"))
+            self.assertEqual(run.guardrail_summary["repair_rounds"], 1)
+            report = run.guardrail_summary["steps"]["generate_script.repair.1"]
+            self.assertEqual((report["violations_before"], report["violations_after"]), (3, 0))
+            steps = {
+                s.step_key: s for s in db.scalars(select(AgentStepLedger).where(AgentStepLedger.run_id == rid))
+            }
+            self.assertTrue(set(BOOT) <= steps.keys())
+            for key in BOOT:
+                self.assertEqual(steps[key].status, "COMPLETED")
+                self.assertEqual(steps[key].context_metrics["active_preference_keys"], ["short"])
+                self.assertIn("SF-010", steps[key].context_metrics["rag_chunk_codes"])
+            self.assertGreater(steps["generate_musical_fusion"].context_metrics["compression_ratio"], 0)
+            project = run.project_id
+            self.assertEqual(run.entity_registry["actor_count"], 8)
+            script = db.scalars(select(MusicalScript)).one()
+            self.assertEqual(sum(a["duration_minutes"] for a in script.content["acts"]), 12)
+            for model in (MusicalScript, SongAdaptation, MusicalFusionPlan, RoleTrainingPlan):
+                self.assertIsNone(db.scalars(select(model)).one().edited_content)
+
+        dtask, drun = self.create(project)
+        self.assertIn(DIRECTOR_AGENT_QUEUE, AI_QUEUES)
+        with patch("app.main.SessionLocal", self.sessions):
+            _dispatch_task(
+                {
+                    "task_type": "director_agent.run",
+                    "task_id": str(dtask),
+                    "run_id": str(drun),
+                    "trace_id": "trace",
+                },
+                self.client,
+            )
+        with self.sessions.begin() as db:
+            run = db.get(AgentRun, drun)
+            self.assertEqual(run.status, "AWAITING_APPROVAL")
+            self.assertIsNone(db.get(AiTask, dtask).lease_expires_at)
+            review = db.scalars(select(RehearsalReview)).one()
+            self.assertIn("AI 未分析视频", review.content["boundary_note"])
+            self.assertEqual(db.scalars(select(RehearsalIssueLedger)).one().occurrence_count, 1)
+            proposals = db.scalars(select(AgentPatchProposal)).all()
+            self.assertEqual({p.target_type for p in proposals}, set(TARGETS))
+            self.assertTrue(all(p.status == "PENDING" for p in proposals))
+            self.assertIsNone(db.get(MusicalScript, script.id).edited_content)
+            plan = db.scalar(
+                select(AgentStepLedger).where(AgentStepLedger.run_id == drun, AgentStepLedger.step_key == DIAG[0])
+            )
+            t = ToolRegistry(
+                db, drun, project, self.client.settings, run.entity_registry, plan.output_snapshot["hits"]
+            )
+            p = proposals[0]
+            args = {
+                "run_id": str(drun),
+                "project_id": str(project),
+                "target_id": str(p.target_id),
+                "target_type": p.target_type,
+                "json_path": p.json_path,
+                "operation": p.operation,
+                "rationale": p.rationale,
+                "citations": p.citations,
+                "after_value": p.after_value,
+                "idempotency_key": p.idempotency_key,
+            }
+            self.assertEqual(t.call("propose_artifact_patch", args)["proposal_id"], str(p.id))
+            replay = t.call("propose_artifact_patch", {**args, "after_value": "重复投递不覆盖原建议"})
+            self.assertEqual(replay["after_value"], p.after_value)
+            self.assertEqual(len(db.scalars(select(AgentPatchProposal)).all()), 4)
+            with self.assertRaises(ValueError):
+                t.call("execute_sql", {})
+            with self.assertRaises(ValidationError):
+                t.call("search_hakka_corpus", {"query": "童谣", "top_k": "4"})
+            with self.assertRaises(ValueError):
+                t.call("propose_artifact_patch", {**args, "idempotency_key": "new", "citations": ["HK-999"]})
+
+    def test_failure_releases_lease_and_resume_replays_completed_steps(self):
+        task, rid = self.create()
+        original = self.runner.model.respond
+        calls = []
+
+        def fail_once(action, *args):
+            calls.append(action)
+            if action == "musical_fusion_plan":
+                raise RuntimeError("模拟供应商超时")
+            return original(action, *args)
+
+        with (
+            patch.object(self.runner.model, "respond", side_effect=fail_once),
+            self.assertRaisesRegex(RuntimeError, "超时"),
+        ):
+            self.runner.run(task, rid)
+        with self.sessions.begin() as db:
+            run, job = db.get(AgentRun, rid), db.get(AiTask, task)
+            self.assertEqual(
+                (run.status, job.status, job.lease_epoch, job.lease_expires_at), ("FAILED", "FAILED", 1, None)
+            )
+            # 对应 API /resume 已提交、即将被 Worker 消费时的状态。
+            run.status, job.status = "PLANNING", "PENDING"
+        with patch.object(self.runner.model, "respond", wraps=original) as second:
+            self.runner.run(task, rid)
+            self.assertEqual(
+                [c.args[0] for c in second.call_args_list], ["musical_fusion_plan", "role_training_plan"]
+            )
+        self.runner.run(task, rid)  # Redis 重复投递终态任务。
+        with self.sessions() as db:
+            self.assertEqual(db.get(AiTask, task).lease_epoch, 2)
+            self.assertEqual(db.get(AgentRun, rid).status, "SUCCEEDED")
+            self.assertEqual(len(db.scalars(select(MusicalProject)).all()), 1)
+            self.assertEqual(len(db.scalars(select(SongAdaptation)).all()), 1)
+
+    def test_video_boundary_negative_safety_and_patch_schema(self):
+        guards = GuardrailEngine()
+        doc, _ = self.client.generate_rehearsal_review(REVIEW)
+        doc["overview"] = "从视频画面看到，视频第3秒动作不标准"
+        doc["boundary_note"] = "教师复核"
+        reg = {"characters": [], "actor_count": 8, "stage_space": "小教室", "age_group": "6-8岁"}
+        self.assertEqual(
+            {v.code for v in guards.verify("rehearsal_review", doc, reg).violations},
+            {"VIDEO_NOTICE", "VIDEO_CLAIM"},
+        )
+        fusion, _ = self.client.generate_musical_fusion(GOAL)
+        reg["characters"] = [{"name": r} for s in fusion["segments"] for r in s["singing_roles"]]
+        fusion["segments"][0]["safety_note"] = "禁止托举、连续翻滚"
+        self.assertTrue(guards.verify("musical_fusion_plan", fusion, reg).passed)
+        fusion["segments"][0]["formation_suggestion"] = "3排，每排5人"
+        self.assertIn(
+            "FORMATION_SIZE", [v.code for v in guards.verify("musical_fusion_plan", fusion, reg).violations]
+        )
+        fusion["segments"][0]["stage_direction"] = "禁止托举，但随后安排空中托举"
+        self.assertIn(
+            "UNSAFE_ACTION", [v.code for v in guards.verify("musical_fusion_plan", fusion, reg).violations]
+        )
+        fusion["actor_count"] = 9
+        self.assertIn("CAPACITY", [v.code for v in guards.verify("musical_fusion_plan", fusion, reg).violations])
+        for p in [
+            {"json_path": "segments[99]", "operation": "replace", "after_value": {}},
+            {"json_path": "segments", "operation": "replace", "after_value": []},
+        ]:
+            self.assertEqual(
+                guards.patch("musical_fusion_plan", fusion, p, reg, []).violations[0].guard_name,
+                "PatchPathValidGuard",
+            )
+
+    def test_two_round_bound_and_fenced_outputs(self):
+        task, rid = self.create()
+        original = self.runner.model.respond
+
+        def stubborn(action, compiled, tier, inputs):
+            doc, usage = original(action, compiled, tier, inputs)
+            if action == "musical_script":
+                doc["acts"][0]["dialogues"][0]["role_name"] = "未知演员"
+            if action == "revise":
+                for edit in doc["edits"]:
+                    edit["value"] = "仍然未知"
+            return doc, usage
+
+        with (
+            patch.object(self.runner.model, "respond", side_effect=stubborn),
+            self.assertRaisesRegex(ValueError, "两轮"),
+        ):
+            self.runner.run(task, rid)
+        with self.sessions() as db:
+            run = db.get(AgentRun, rid)
+            self.assertEqual((run.status, run.guardrail_summary["repair_rounds"]), ("FAILED", 2))
+            self.assertIsNone(db.get(AiTask, task).lease_expires_at)
+            self.assertEqual(db.scalars(select(MusicalScript)).all(), [])
+            last = db.scalar(select(AgentStepLedger).where(AgentStepLedger.step_key == "generate_script.repair.2"))
+            self.assertEqual((last.status, last.guardrail_report["violations_after"]), ("FAILED", 1))
+
+    def test_bounded_planning_probes_and_patch_self_repair(self):
+        task, rid = self.create()
+        original = self.runner.model.respond
+
+        def probe(action, compiled, tier, inputs):
+            if action == "plan":
+                return {
+                    "probes": [{"name": "search_hakka_corpus", "arguments": {"query": "杯花舞", "top_k": 1}}]
+                }, {"prompt_tokens": 9, "cached_tokens": 2, "completion_tokens": 1}
+            return original(action, compiled, tier, inputs)
+
+        with patch.object(self.runner.model, "respond", side_effect=probe):
+            self.runner.run(task, rid)
+        with self.sessions() as db:
+            run = db.get(AgentRun, rid)
+            self.assertEqual(run.usage_summary["prompt_tokens"], 9)
+            project = run.project_id
+        task, rid = self.create(project)
+
+        def invalid_patch(action, compiled, tier, inputs):
+            result, usage = original(action, compiled, tier, inputs)
+            if action == "patches":
+                result["calls"][0]["json_path"] = "acts[99].missing"
+            return result, usage
+
+        with patch.object(self.runner.model, "respond", side_effect=invalid_patch):
+            self.runner.run(task, rid)
+        with self.sessions() as db:
+            run = db.get(AgentRun, rid)
+            self.assertEqual((run.status, run.guardrail_summary["repair_rounds"]), ("AWAITING_APPROVAL", 1))
+            self.assertEqual(len(db.scalars(select(AgentPatchProposal)).all()), 4)
+
+    def test_deepseek_and_qwen_native_sdk_without_network(self):
+        for provider, name in [("deepseek", "deepseek-v4-pro"), ("qwen", "qwen3.7-max")]:
+            with self.subTest(provider=provider):
+                settings = WorkerSettings(
+                    llm_mock_mode=False,
+                    deepseek_api_key="test",
+                    qwen_api_key="test",
+                    harness_pro_provider=provider,
+                    harness_pro_model=name,
+                )
+                client = LLMClient(settings)
+
+                def respond(req):
+                    sent = json.loads(req.content)
+                    self.assertEqual(sent["model"], name)
+                    self.assertEqual([t["function"]["name"] for t in sent["tools"]], ["propose_artifact_patch"])
+                    args = {"json_path": "director_notes"}
+                    call = {
+                        "id": "call1",
+                        "type": "function",
+                        "function": {"name": "propose_artifact_patch", "arguments": json.dumps(args)},
+                    }
+                    return httpx.Response(
+                        200,
+                        json={
+                            "id": "mock",
+                            "object": "chat.completion",
+                            "model": name,
+                            "created": 1,
+                            "choices": [
+                                {
+                                    "index": 0,
+                                    "message": {"role": "assistant", "tool_calls": [call]},
+                                    "finish_reason": "tool_calls",
+                                }
+                            ],
+                            "usage": {
+                                "prompt_tokens": 10,
+                                "completion_tokens": 3,
+                                "total_tokens": 13,
+                                "prompt_tokens_details": {"cached_tokens": 4},
+                            },
+                        },
+                    )
+
+                sdk = OpenAI(
+                    api_key="test",
+                    base_url="https://offline.invalid/v1",
+                    http_client=httpx.Client(transport=httpx.MockTransport(respond)),
+                )
+                self.addCleanup(sdk.close)
+                client.clients[provider] = sdk
+                result, usage = DirectorModel(client).respond(
+                    "patches", {"messages": [{"role": "user", "content": "测试"}]}, "pro", {}
+                )
+                self.assertEqual(result["calls"][0]["json_path"], "director_notes")
+                self.assertEqual(usage["cached_tokens"], 4)
+
+    def test_native_model_sends_compiled_messages_and_only_staging_tool(self):
+        client = LLMClient(WorkerSettings(llm_mock_mode=False))
+        model = DirectorModel(client)
+        args = {"json_path": "director_notes"}
+        call = SimpleNamespace(function=SimpleNamespace(name="propose_artifact_patch", arguments=json.dumps(args)))
+        response = SimpleNamespace(
+            usage={"prompt_tokens": 20, "completion_tokens": 3, "prompt_cache_hit_tokens": 10},
+            choices=[SimpleNamespace(finish_reason="tool_calls", message=SimpleNamespace(tool_calls=[call]))],
+        )
+        messages = [
+            {"role": "system", "content": "固定前缀"},
+            {"role": "user", "content": "锚点"},
+            {"role": "user", "content": "切片"},
+        ]
+        with patch.object(client, "_chat_completion", return_value=response) as transport:
+            result, usage = model.respond("patches", {"messages": messages}, "pro", {})
+        self.assertEqual(result, {"calls": [args]})
+        self.assertIs(transport.call_args.args[2], messages)
+        self.assertEqual(
+            [t["function"]["name"] for t in transport.call_args.kwargs["tools"]], ["propose_artifact_patch"]
+        )
+        self.assertEqual(usage["cached_tokens"], 10)

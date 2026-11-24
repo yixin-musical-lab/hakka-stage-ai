@@ -131,41 +131,44 @@ class SongAdaptationContent(BaseModel):
     review_notes: list[str]
 
 
-class MusicalFusionSegment(BaseModel):
-    """M04 结构表中的一个可排练段落。"""
+MusicalText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1600)]
 
-    segment_no: str = Field(min_length=1)
-    story_content: str = Field(min_length=1)
-    music_position: str = Field(min_length=1)
-    singing_mode: str = Field(min_length=1)
-    singing_roles: list[NonEmptyText] = Field(min_length=1)
-    dance_form: str = Field(min_length=1)
-    formation_suggestion: str = Field(min_length=1)
-    emotion: str = Field(min_length=1)
-    song_dance_relationship: str = Field(min_length=1)
-    transition_note: str = Field(min_length=1)
-    rehearsal_tip: str = Field(min_length=1)
-    safety_note: str = Field(min_length=1)
+
+class MusicalFusionSegment(BaseModel):
+    """歌舞融合结构表中的一个可排练段落。"""
+
+    segment_no: str = Field(..., min_length=1, max_length=40)
+    story_content: str = Field(..., min_length=1, max_length=1600)
+    music_position: str = Field(..., min_length=1, max_length=240)
+    singing_mode: str = Field(..., min_length=1, max_length=240)
+    singing_roles: list[MusicalText] = Field(..., min_length=1)
+    dance_form: str = Field(..., min_length=1, max_length=1200)
+    formation_suggestion: str = Field(..., min_length=1, max_length=1200)
+    emotion: str = Field(..., min_length=1, max_length=240)
+    song_dance_relationship: str = Field(..., min_length=1, max_length=1600)
+    transition_note: str = Field(..., min_length=1, max_length=1600)
+    rehearsal_tip: str = Field(..., min_length=1, max_length=1600)
+    safety_note: str = Field(..., min_length=1, max_length=1200)
     is_highlight: bool
 
 
 class MusicalFusionContent(BaseModel):
-    """M04 大模型必须返回的结构化歌舞融合正文。"""
+    """M04 结构化歌舞融合建议正文。"""
 
-    title: str = Field(min_length=1)
-    related_scene: str = Field(min_length=1)
-    fusion_goal: str = Field(min_length=2)
-    stage_space: str = Field(min_length=1)
-    actor_count: int = Field(ge=1, le=120)
-    overall_design: str = Field(min_length=1)
-    segments: list[MusicalFusionSegment] = Field(min_length=2)
-    highlight_summary: str = Field(min_length=1)
-    rehearsal_notes: list[NonEmptyText] = Field(min_length=1)
-    director_review_notes: list[NonEmptyText] = Field(min_length=1)
+    title: str = Field(..., min_length=1, max_length=200)
+    related_scene: str = Field(..., min_length=1, max_length=240)
+    fusion_goal: str = Field(..., min_length=2, max_length=1200)
+    stage_space: str = Field(..., min_length=1, max_length=1200)
+    actor_count: int = Field(..., ge=1, le=120)
+    overall_design: str = Field(..., min_length=1, max_length=2400)
+    segments: list[MusicalFusionSegment] = Field(..., min_length=2)
+    highlight_summary: str = Field(..., min_length=1, max_length=1600)
+    rehearsal_notes: list[MusicalText] = Field(..., min_length=1)
+    director_review_notes: list[MusicalText] = Field(..., min_length=1)
 
     @model_validator(mode="after")
     def ensure_highlight_segment(self) -> "MusicalFusionContent":
-        """防止模型漏掉 M04 验收所需的高潮标记。"""
+        """验收要求至少标记一个高潮或重点段落。"""
 
         if not any(segment.is_highlight for segment in self.segments):
             raise ValueError("歌舞融合结果必须至少标记一个高潮段落。")
@@ -205,61 +208,61 @@ class RoleTrainingContent(BaseModel):
 
 
 class RehearsalIssue(BaseModel):
-    """M08 中一个需要改进的问题。"""
+    """复盘报告中的一个结构化问题。"""
 
     target_role_or_scene: str = Field("", max_length=160, exclude_if=lambda v: not v, description="问题涉及的角色或幕次")
 
-    category: str = Field(min_length=1)
-    observation: str = Field(min_length=1)
-    possible_cause: str = Field(min_length=1)
-    improvement_action: str = Field(min_length=1)
+    category: str = Field(..., min_length=1, max_length=80)
+    observation: str = Field(..., min_length=1, max_length=1600)
+    possible_cause: str = Field(..., min_length=1, max_length=1200)
+    improvement_action: str = Field(..., min_length=1, max_length=1600)
     priority: Literal["high", "medium", "low"]
-    next_check: str = Field(min_length=1)
+    next_check: str = Field(..., min_length=1, max_length=1200)
 
 
 class RehearsalRoleSuggestion(BaseModel):
-    """角色或角色组的复盘建议。"""
+    """某个角色或角色组的改进建议。"""
 
-    role_name: str = Field(min_length=1)
-    observation: str = Field(min_length=1)
-    suggestion: str = Field(min_length=1)
-    next_tasks: list[NonEmptyText] = Field(min_length=1)
+    role_name: str = Field(..., min_length=1, max_length=120)
+    observation: str = Field(..., min_length=1, max_length=1200)
+    suggestion: str = Field(..., min_length=1, max_length=1600)
+    next_tasks: list[NonEmptyText] = Field(..., min_length=1, max_length=8)
 
 
 class NextRehearsalPlan(BaseModel):
-    """下一次排练的执行计划。"""
+    """下一次排练的可执行安排。"""
 
-    goal: str = Field(min_length=1)
-    focus_items: list[NonEmptyText] = Field(min_length=1)
-    action_steps: list[NonEmptyText] = Field(min_length=1)
-    teacher_checkpoints: list[NonEmptyText] = Field(min_length=1)
+    goal: str = Field(..., min_length=1, max_length=1200)
+    focus_items: list[NonEmptyText] = Field(..., min_length=1, max_length=8)
+    action_steps: list[NonEmptyText] = Field(..., min_length=1, max_length=12)
+    teacher_checkpoints: list[NonEmptyText] = Field(..., min_length=1, max_length=8)
 
 
 class ReusableReviewTemplate(BaseModel):
-    """内嵌在报告中的复盘模板。"""
+    """保存在报告内部、可用于下一次复盘的轻量模板。"""
 
-    template_title: str = Field(min_length=1)
-    review_focus: list[NonEmptyText] = Field(min_length=1)
-    observation_prompts: list[NonEmptyText] = Field(min_length=1)
-    closing_checklist: list[NonEmptyText] = Field(min_length=1)
+    template_title: str = Field(..., min_length=1, max_length=200)
+    review_focus: list[NonEmptyText] = Field(..., min_length=1, max_length=8)
+    observation_prompts: list[NonEmptyText] = Field(..., min_length=1, max_length=10)
+    closing_checklist: list[NonEmptyText] = Field(..., min_length=1, max_length=8)
 
 
 class RehearsalReviewContent(BaseModel):
-    """M08 大模型必须返回的结构化复盘报告正文。"""
+    """M08 结构化复盘报告正文。"""
 
-    title: str = Field(min_length=1)
-    overview: str = Field(min_length=1)
-    highlights: list[NonEmptyText] = Field(min_length=1)
-    issues: list[RehearsalIssue] = Field(min_length=1)
-    role_suggestions: list[RehearsalRoleSuggestion] = Field(min_length=1)
-    singing_and_rhythm_advice: str = Field(min_length=1)
-    dance_and_formation_advice: str = Field(min_length=1)
-    performance_and_blocking_advice: str = Field(min_length=1)
+    title: str = Field(..., min_length=1, max_length=200)
+    overview: str = Field(..., min_length=1, max_length=2400)
+    highlights: list[NonEmptyText] = Field(..., min_length=1, max_length=10)
+    issues: list[RehearsalIssue] = Field(..., min_length=1, max_length=12)
+    role_suggestions: list[RehearsalRoleSuggestion] = Field(..., min_length=1, max_length=20)
+    singing_and_rhythm_advice: str = Field(..., min_length=1, max_length=1800)
+    dance_and_formation_advice: str = Field(..., min_length=1, max_length=1800)
+    performance_and_blocking_advice: str = Field(..., min_length=1, max_length=1800)
     next_rehearsal_plan: NextRehearsalPlan
-    teaching_reflection: str = Field(min_length=1)
+    teaching_reflection: str = Field(..., min_length=1, max_length=2400)
     reusable_template: ReusableReviewTemplate
-    reviewer_notes: list[NonEmptyText] = Field(min_length=1)
-    boundary_note: str = Field(min_length=1)
+    reviewer_notes: list[NonEmptyText] = Field(..., min_length=1, max_length=8)
+    boundary_note: str = Field(..., min_length=1, max_length=1200)
 
 
 class TeacherScriptStep(BaseModel):

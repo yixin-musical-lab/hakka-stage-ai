@@ -1,6 +1,7 @@
 """智能体步骤的短事务检查点。模型调用期间释放数据库连接，持久化时重新校验租约。"""
 
 from collections.abc import Callable
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from time import monotonic
@@ -33,6 +34,7 @@ class StepResult:
     context_metrics: dict = field(default_factory=dict)
     tool_interactions: list = field(default_factory=list)
     guardrail_report: dict = field(default_factory=dict)
+    failure: str = ""  # 保留末轮违规和计费信息，同时使这一检查点可再次执行。
 
 
 @dataclass(frozen=True)
@@ -45,6 +47,7 @@ class CheckpointRunner:
     @classmethod
     def claim(
         cls, task_id: UUID, *, sessions: sessionmaker[Session] = SessionLocal, lease_seconds: int | None = None,
+        eligible_statuses: tuple[str, ...] | None = None,
     ) -> Self:
         """首次领取或接管过期任务；数据库在同一条 UPDATE 中递增代次并返回新值。"""
 
@@ -59,6 +62,8 @@ class CheckpointRunner:
                 .values(lease_epoch=AiTask.lease_epoch + 1, lease_expires_at=now + timedelta(seconds=seconds))
                 .returning(AiTask.lease_epoch)
             )
+            if eligible_statuses is not None:
+                claim = claim.where(AiTask.status.in_(eligible_statuses))
             epoch = db.scalar(claim)
             if epoch is None:
                 raise LeaseUnavailableError(f"任务 {task_id} 不存在或仍有有效租约")
@@ -78,6 +83,14 @@ class CheckpointRunner:
         if updated.rowcount != 1:
             raise StaleLeaseError(f"任务 {self.task_id} 的第 {self.lease_epoch} 代租约已失效")
 
+    @contextmanager
+    def transaction(self):
+        """状态变更和失败清理也必须校验当前代次，不能覆盖接管者的运行记录。"""
+
+        with self.sessions.begin() as db:
+            self._fence(db)
+            yield db
+
     def release(self) -> None:
         """交回租约以便立即续跑；旧实例即使再次调用也无法写入。"""
 
@@ -88,6 +101,7 @@ class CheckpointRunner:
         self, run_id: UUID, step_key: str, execute: Callable[[], StepResult | dict], *,
         step_index: int, step_type: str, model_tier: str = "deterministic",
         provider: str = "", model: str = "", input_digest: str = "",
+        persist: Callable[[Session, StepResult], None] | None = None,
     ) -> dict:
         """回放已完成步骤；新步骤、失败步骤和被中断的 RUNNING 步骤按同一个键执行。"""
 
@@ -116,6 +130,20 @@ class CheckpointRunner:
             if isinstance(result, dict):
                 result = StepResult(output_snapshot=result)
             usage = extract_usage(result.usage)
+            with self.sessions.begin() as db:
+                self._fence(db, checkpoint=None if result.failure else step_key)
+                if persist is not None:
+                    persist(db, result)
+                step = db.get(AgentStepLedger, step_id)
+                step.output_snapshot = result.output_snapshot
+                step.context_metrics = result.context_metrics
+                step.tool_interactions = result.tool_interactions
+                step.guardrail_report = result.guardrail_report
+                step.prompt_tokens = usage["prompt_tokens"]
+                step.completion_tokens = usage["completion_tokens"]
+                step.cached_tokens = usage["cached_tokens"]
+                step.latency_ms = int((monotonic() - start) * 1000)
+                step.status = "FAILED" if result.failure else "COMPLETED"
         except Exception:
             with self.sessions.begin() as db:
                 self._fence(db)
@@ -123,17 +151,6 @@ class CheckpointRunner:
                 step.status = "FAILED"
                 step.latency_ms = int((monotonic() - start) * 1000)
             raise
-
-        with self.sessions.begin() as db:
-            self._fence(db, checkpoint=step_key)
-            step = db.get(AgentStepLedger, step_id)
-            step.output_snapshot = result.output_snapshot
-            step.context_metrics = result.context_metrics
-            step.tool_interactions = result.tool_interactions
-            step.guardrail_report = result.guardrail_report
-            step.prompt_tokens = usage["prompt_tokens"]
-            step.completion_tokens = usage["completion_tokens"]
-            step.cached_tokens = usage["cached_tokens"]
-            step.latency_ms = int((monotonic() - start) * 1000)
-            step.status = "COMPLETED"
+        if result.failure:
+            raise ValueError(result.failure)
         return result.output_snapshot

@@ -447,9 +447,10 @@ class LLMClient:
         model: str,
         messages: list[dict[str, str]],
         temperature: float,
-        response_format: dict[str, str],
+        response_format: dict[str, str] | None,
         extra_body: dict[str, Any],
         timeout: float,
+        tools: list[dict] | None = None,
     ) -> Any:
         """调用 OpenAI-compatible Chat Completion，并对连接类错误做短重试。
 
@@ -464,7 +465,8 @@ class LLMClient:
                     model=model,
                     messages=messages,
                     temperature=temperature,
-                    response_format=response_format,
+                    **({"response_format": response_format} if response_format else {}),
+                    **({"tools": tools, "tool_choice": "auto"} if tools else {}),
                     extra_body=extra_body,
                 )
             except (APIConnectionError, APITimeoutError) as exc:

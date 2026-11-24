@@ -116,7 +116,8 @@ def record_edit_metric(
     if metric is None:
         metric = ArtifactEditMetric(artifact_type=artifact_type, artifact_id=artifact.id)
         db.add(metric)
-    metric.trace_id = task.trace_id if task else ""
+    # 编导 DAG 在同一任务内生成多类产物，生成时会把原始链路号记入产物元数据。
+    metric.trace_id = task.trace_id if task else (info.get("trace_id") or "")
     snapshot = task.input_snapshot if task else {}
     metric.prompt_version = info.get("prompt_version") or snapshot.get("prompt_version") or ""
     metric.overall_retention_rate = retention

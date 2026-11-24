@@ -1,4 +1,5 @@
 from app.models.class_interaction import ClassInteraction
+from app.models.director_agent import AgentPatchProposal
 from app.models.harness import AgentRun, AgentStepLedger, ArtifactEditMetric
 from app.models.knowledge import KnowledgeChunk, KnowledgeDocument
 from app.models.lesson_plan import AiTask, Course, LessonPlan, LessonPlanVariant
@@ -26,6 +27,7 @@ from app.models.rehearsal_review import RehearsalReview
 from app.models.user import User
 
 __all__ = [
+    "AgentPatchProposal",
     "AgentRun",
     "AgentStepLedger",
     "AiTask",

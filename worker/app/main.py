@@ -9,6 +9,7 @@ import redis
 
 from app.config import get_settings
 from app.database import SessionLocal, init_db
+from app.director_agent import DirectorAgentRunner
 from app.llm_client import LLMClient
 from app.media_generation_processor import MediaGenerationProcessor
 from app.memory_service import sync_rehearsal_issue_ledger
@@ -33,7 +34,9 @@ ROLE_TRAINING_QUEUE = "ai:role_training"
 REHEARSAL_REVIEW_QUEUE = "ai:rehearsal_review"
 CLASS_INTERACTION_QUEUE = "ai:class_interaction"
 MEDIA_GENERATION_QUEUE = "ai:media_generation"
+DIRECTOR_AGENT_QUEUE = "ai:director_agent"
 AI_QUEUES = [
+    DIRECTOR_AGENT_QUEUE,
     LESSON_PLAN_QUEUE,
     MUSICAL_SCRIPT_QUEUE,
     SONG_ADAPTATION_QUEUE,
@@ -109,6 +112,9 @@ def _process_task(payload: dict, llm_client: LLMClient, media_processor: MediaGe
     """根据 task_type 分发不同业务任务。"""
 
     task_type = payload.get("task_type")
+    if task_type == "director_agent.run":
+        DirectorAgentRunner(llm_client, SessionLocal).run(UUID(payload["task_id"]), UUID(payload["run_id"]))
+        return
     if task_type == "media_generation.run":
         if media_processor is None:
             raise RuntimeError("媒体任务处理器尚未初始化")
