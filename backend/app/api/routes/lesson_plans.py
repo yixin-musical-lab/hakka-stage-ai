@@ -13,6 +13,7 @@ from app.core.database import get_db
 from app.core.llm_options import is_supported_model, is_supported_reasoning_level, models_for_provider
 from app.models import AiTask, Course, LessonPlan, LessonPlanVariant
 from app.services.harness_metrics_service import record_edit_metric
+from app.services.memory_service import extract_teacher_preferences
 from app.services.lesson_plan_queue import QueueUnavailableError, enqueue_lesson_plan_task
 from app.services.lesson_plan_service import (
     build_course_title,
@@ -339,7 +340,9 @@ def update_lesson_plan(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="教案不存在。")
 
     edited_content = request.edited_content.model_dump()
-    record_edit_metric(db, "lesson_plan", lesson_plan, request.edited_content, str(current_user.id))
+    if record_edit_metric(db, "lesson_plan", lesson_plan, request.edited_content, str(current_user.id)) is not None:
+        extract_teacher_preferences(db, str(current_user.id), "lesson_plan", lesson_plan.content, edited_content,
+                                    artifact_id=lesson_plan.id)
     lesson_plan.edited_content = edited_content
     lesson_plan.content = lesson_plan.content or edited_content
     lesson_plan.title = request.edited_content.title

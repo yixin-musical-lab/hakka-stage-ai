@@ -34,6 +34,7 @@ from app.schemas import (
     SongAdaptationUpdateRequest,
 )
 from app.services.harness_metrics_service import record_edit_metric
+from app.services.memory_service import extract_teacher_preferences
 from app.services.musical_queue import (
     QueueUnavailableError,
     enqueue_musical_fusion_task,
@@ -172,7 +173,9 @@ def update_musical_script(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="剧本不存在。")
 
     edited_content = request.edited_content.model_dump()
-    record_edit_metric(db, "musical_script", musical_script, request.edited_content, str(current_user.id))
+    if record_edit_metric(db, "musical_script", musical_script, request.edited_content, str(current_user.id)) is not None:
+        extract_teacher_preferences(db, str(current_user.id), "musical_script", musical_script.content, edited_content,
+                                    artifact_id=musical_script.id)
     musical_script.edited_content = edited_content
     musical_script.content = musical_script.content or edited_content
     musical_script.title = request.edited_content.title
@@ -349,7 +352,9 @@ def update_song_adaptation(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="唱段适配不存在。")
 
     edited_content = request.edited_content.model_dump()
-    record_edit_metric(db, "song_adaptation", song_adaptation, request.edited_content, str(current_user.id))
+    if record_edit_metric(db, "song_adaptation", song_adaptation, request.edited_content, str(current_user.id)) is not None:
+        extract_teacher_preferences(db, str(current_user.id), "song_adaptation", song_adaptation.content, edited_content,
+                                    artifact_id=song_adaptation.id)
     song_adaptation.edited_content = edited_content
     song_adaptation.content = song_adaptation.content or edited_content
     song_adaptation.title = request.edited_content.title
@@ -577,7 +582,9 @@ def update_musical_fusion_plan(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="歌舞融合方案不存在。")
 
     edited_content = request.edited_content.model_dump()
-    record_edit_metric(db, "musical_fusion", plan, request.edited_content, str(current_user.id))
+    if record_edit_metric(db, "musical_fusion", plan, request.edited_content, str(current_user.id)) is not None:
+        extract_teacher_preferences(db, str(current_user.id), "musical_fusion", plan.content, edited_content,
+                                    artifact_id=plan.id)
     plan.edited_content = edited_content
     plan.content = plan.content or edited_content
     plan.title = request.edited_content.title
@@ -775,7 +782,9 @@ def update_role_training_plan(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="分角色训练计划不存在。")
 
     edited_content = request.edited_content.model_dump()
-    record_edit_metric(db, "role_training", role_training_plan, request.edited_content, str(current_user.id))
+    if record_edit_metric(db, "role_training", role_training_plan, request.edited_content, str(current_user.id)) is not None:
+        extract_teacher_preferences(db, str(current_user.id), "role_training", role_training_plan.content, edited_content,
+                                    artifact_id=role_training_plan.id)
     role_training_plan.edited_content = edited_content
     role_training_plan.content = role_training_plan.content or edited_content
     role_training_plan.title = request.edited_content.title

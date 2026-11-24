@@ -11,6 +11,7 @@ from app.config import get_settings
 from app.database import SessionLocal, init_db
 from app.llm_client import LLMClient
 from app.media_generation_processor import MediaGenerationProcessor
+from app.memory_service import sync_rehearsal_issue_ledger
 from app.models import (
     AiTask,
     ClassInteraction,
@@ -446,22 +447,27 @@ def _process_rehearsal_review_task(payload: dict, llm_client: LLMClient) -> None
 
     with SessionLocal() as db:
         task = db.get(AiTask, task_id)
-        review = db.get(RehearsalReview, rehearsal_review_id)
+        review = db.get(RehearsalReview, rehearsal_review_id, with_for_update=True)
         if task is None or review is None:
             raise RuntimeError("任务或排练复盘记录不存在，无法继续处理。")
 
         task.status = "RUNNING"
         task.progress = 20
         task.started_at = datetime.utcnow()
-        review.status = "generating"
+        if not review.edited_content:
+            review.status = "generating"
         db.commit()
 
         try:
             content, model_info = llm_client.generate_rehearsal_review(task.input_snapshot)
+            # 模型调用期间老师可能已保存确认稿。加行锁重新读取，与 PUT 采用相同的锁顺序。
+            review = db.get(RehearsalReview, rehearsal_review_id, with_for_update=True, populate_existing=True)
+            effective = review.edited_content or content
             review.content = content
-            review.title = content["title"]
+            review.title = effective["title"]
             review.raw_model_info = model_info
-            review.status = "generated"
+            review.status = "reviewed" if review.edited_content else "generated"
+            sync_rehearsal_issue_ledger(db, review, effective)
             review.updated_at = datetime.utcnow()
             task.status = "SUCCESS"
             task.progress = 100
@@ -472,14 +478,14 @@ def _process_rehearsal_review_task(payload: dict, llm_client: LLMClient) -> None
         except Exception as exc:
             db.rollback()
             task = db.get(AiTask, task_id)
-            review = db.get(RehearsalReview, rehearsal_review_id)
+            review = db.get(RehearsalReview, rehearsal_review_id, with_for_update=True)
             if task is not None:
                 task.status = "FAILED"
                 task.progress = 100
                 task.error_code = type(exc).__name__
                 task.error_message = _safe_error_message(exc)
                 task.finished_at = datetime.utcnow()
-            if review is not None:
+            if review is not None and not review.edited_content:
                 review.status = "failed"
                 review.updated_at = datetime.utcnow()
             db.commit()

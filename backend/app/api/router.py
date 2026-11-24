@@ -4,6 +4,7 @@ from app.api.dependencies import get_current_user
 from app.api.routes.auth import router as auth_router
 from app.api.routes.harness import router as harness_router
 from app.api.routes.knowledge import router as knowledge_router
+from app.api.routes.memory import router as memory_router
 from app.api.routes.class_interactions import router as class_interaction_router
 from app.api.routes.llm_options import router as llm_options_router
 from app.api.routes.lesson_plans import router as lesson_plan_router
@@ -33,6 +34,7 @@ api_router.include_router(motion_transfer_public_router)
 # 其余业务接口在总路由层统一要求 Bearer 令牌，避免新模块漏加鉴权。
 protected_router.include_router(harness_router)
 protected_router.include_router(knowledge_router)
+protected_router.include_router(memory_router)
 protected_router.include_router(llm_options_router)
 protected_router.include_router(lesson_plan_router)
 protected_router.include_router(class_interaction_router)

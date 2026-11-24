@@ -89,6 +89,8 @@ class RehearsalVideoUploadResponse(BaseModel):
 class RehearsalIssue(BaseModel):
     """复盘报告中的一个结构化问题。"""
 
+    target_role_or_scene: str = Field("", max_length=160, exclude_if=lambda v: not v, description="问题涉及的角色或幕次")
+
     category: str = Field(..., min_length=1, max_length=80)
     observation: str = Field(..., min_length=1, max_length=1600)
     possible_cause: str = Field(..., min_length=1, max_length=1200)

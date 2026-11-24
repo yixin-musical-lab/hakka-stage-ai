@@ -10,6 +10,7 @@ from app.models.media_generation import (
     WorkflowTemplate,
     WorkflowTemplateVersion,
 )
+from app.models.memory import RehearsalIssueLedger, TeacherPreferenceMemory
 from app.models.movement_guide import MovementGuide
 from app.models.media_generation import (
     MediaAsset,
@@ -45,6 +46,8 @@ __all__ = [
     "PracticeSubmission",
     "ProviderTaskRun",
     "RehearsalReview",
+    "RehearsalIssueLedger",
+    "TeacherPreferenceMemory",
     "MusicalScript",
     "RoleTrainingPlan",
     "SongAdaptation",

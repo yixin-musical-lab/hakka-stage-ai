@@ -207,6 +207,8 @@ class RoleTrainingContent(BaseModel):
 class RehearsalIssue(BaseModel):
     """M08 中一个需要改进的问题。"""
 
+    target_role_or_scene: str = Field("", max_length=160, exclude_if=lambda v: not v, description="问题涉及的角色或幕次")
+
     category: str = Field(min_length=1)
     observation: str = Field(min_length=1)
     possible_cause: str = Field(min_length=1)

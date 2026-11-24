@@ -28,6 +28,7 @@ from app.schemas import (
     RehearsalVideoUploadResponse,
 )
 from app.services.harness_metrics_service import record_edit_metric
+from app.services.memory_service import extract_teacher_preferences, sync_rehearsal_issue_ledger
 from app.services.rehearsal_review_queue import QueueUnavailableError, enqueue_rehearsal_review_task
 from app.services.rehearsal_review_service import (
     delete_rehearsal_review_with_related_data,
@@ -282,7 +283,10 @@ def update_rehearsal_review(
     if review is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="排练复盘报告不存在。")
     edited_content = request.edited_content.model_dump()
-    record_edit_metric(db, "rehearsal_review", review, request.edited_content, str(current_user.id))
+    if record_edit_metric(db, "rehearsal_review", review, request.edited_content, str(current_user.id)) is not None:
+        extract_teacher_preferences(db, str(current_user.id), "rehearsal_review", review.content, edited_content,
+                                    artifact_id=review.id)
+    sync_rehearsal_issue_ledger(db, review, edited_content)
     review.edited_content = edited_content
     review.content = review.content or edited_content
     review.title = request.edited_content.title

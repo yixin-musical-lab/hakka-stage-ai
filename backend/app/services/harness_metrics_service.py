@@ -85,8 +85,8 @@ def calculate_retention(content: dict, edited_content: dict) -> tuple[float, int
 
 def record_edit_metric(
     db: Session, artifact_type: str, artifact: EditableArtifact, confirmed: BaseModel, editor_identifier: str,
-) -> None:
-    """调用方已锁定产物行，在同一个保存事务内更新该产物唯一的一条观测。"""
+) -> ArtifactEditMetric | None:
+    """调用方已锁定产物行；返回观测供偏好提炼复用同一项初稿溯源判断。"""
 
     if artifact.content is None:
         return
@@ -123,6 +123,7 @@ def record_edit_metric(
     metric.char_diff_count = distance
     metric.modified_fields = fields
     metric.editor_identifier = editor_identifier
+    return metric
 
 
 def metrics_overview(db: Session) -> HarnessOverview:
