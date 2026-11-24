@@ -86,6 +86,10 @@ def sync_seed(db: Session, encoder: EmbeddingEncoder, directory: Path = SEED_DIR
     if not pending:
         return stats
     db.execute(delete(KnowledgeChunk).where(KnowledgeChunk.document_id.in_([item[0].id for item in pending])))
+    has_vector = pg and db.scalar(text(
+        "SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='knowledge_chunks'::regclass "
+        "AND attname='embedding' AND NOT attisdropped)"
+    ))
     search_rows = []
     for record, doc, checksum, document_vectors in pending:
         record.checksum_sha256 = checksum
@@ -100,15 +104,18 @@ def sync_seed(db: Session, encoder: EmbeddingEncoder, directory: Path = SEED_DIR
                                   embedding_json=vector, **section))
             if pg:
                 heading = f"{doc['title']} {section['section_title']} {section['keywords']} {code}"
-                search_rows.append({"code": code, "heading": " ".join(tokens(heading)),
-                                    "body": " ".join(tokens(section["content"]))})
+                params = {"code": code, "heading": " ".join(tokens(heading)), "body": " ".join(tokens(section["content"]))}
+                if has_vector:
+                    params["vec"] = json.dumps(vector)
+                search_rows.append(params)
     db.flush()
     if search_rows:
+        # 两个索引与便携 JSON 在同一事务更新。旧镜像没有 vector 类型，不能解析该类型转换。
+        vector_assignment = ", embedding = CAST(:vec AS vector(1024))" if has_vector else ""
         db.execute(text("""
             UPDATE knowledge_chunks SET search_tsv =
                 setweight(to_tsvector('simple', :heading), 'A') || setweight(to_tsvector('simple', :body), 'D')
-            WHERE chunk_code = :code
-        """), search_rows)
+        """ + vector_assignment + " WHERE chunk_code = :code"), search_rows)
     return stats
 
 

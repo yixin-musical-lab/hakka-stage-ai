@@ -73,7 +73,7 @@ class HybridRetriever:
         self.encoder = EmbeddingEncoder(settings)
 
     def search(self, q: str, corpus_type: str | None = None, age_band: str | None = None,
-               top_k: int = 5) -> list[SearchHit]:
+               top_k: int = 5, include_general: bool = False) -> list[SearchHit]:
         q = q.strip()
         if not q or len(q) > 240 or not tokens(q):
             raise ValueError("检索词需包含中文、字母或数字，长度为 1～240 字符")
@@ -85,11 +85,14 @@ class HybridRetriever:
             raise ValueError("返回条数须在 1～30 之间")
 
         doc = KnowledgeDocument
+        # 向量空间探测和两条召回通道使用同一年龄集合，避免通用安全规则被单路漏掉。
+        ages = (age_band, "all") if include_general and age_band not in (None, "all") else (age_band,)
         space_query = select(doc.embedding_space).distinct()
         if corpus_type is not None:
             space_query = space_query.where(doc.corpus_type == corpus_type)
         if age_band is not None:
-            space_query = space_query.where(doc.age_band == age_band)
+            space_query = space_query.where(doc.age_band.in_(ages))
+        ages = ages if age_band is not None else ()
         spaces = set(self.db.scalars(space_query))
         if not spaces:
             return []
@@ -103,9 +106,9 @@ class HybridRetriever:
             space, vector = HASH_SPACE, hash_vector(q)
         pg = self.db.get_bind().dialect.name == "postgresql"
         if pg:
-            dense, sparse = self._postgres(q, vector, space, corpus_type, age_band, stored_space_matches)
+            dense, sparse = self._postgres(q, vector, space, corpus_type, ages, stored_space_matches)
         else:
-            rows = self._rows(corpus_type, age_band)
+            rows = self._rows(corpus_type, ages)
             dense = self._cosine(rows, vector, space)
             sparse = _bm25(rows, q)
 
@@ -126,14 +129,14 @@ class HybridRetriever:
         return [SearchHit(**chunks[code], dense_score=dense_scores.get(code), sparse_score=sparse_scores.get(code),
                           rrf_score=fused[code]) for code in codes if code in chunks]
 
-    def _rows(self, corpus_type, age_band):
+    def _rows(self, corpus_type, ages):
         doc, chunk = KnowledgeDocument, KnowledgeChunk
         statement = select(chunk.chunk_code, doc.title, chunk.section_title, chunk.keywords, chunk.content,
                            chunk.embedding_json, doc.embedding_space).join_from(chunk, doc)
         if corpus_type is not None:
             statement = statement.where(doc.corpus_type == corpus_type)
-        if age_band is not None:
-            statement = statement.where(doc.age_band == age_band)
+        if ages:
+            statement = statement.where(doc.age_band.in_(ages))
         return self.db.execute(statement).all()
 
     @staticmethod
@@ -152,22 +155,24 @@ class HybridRetriever:
                 scores.append((row.chunk_code, score))
         return sorted(scores, key=lambda pair: (-pair[1], pair[0]))[:RECALL_LIMIT]
 
-    def _postgres(self, q, vector, space, corpus_type, age_band, stored_space_matches):
+    def _postgres(self, q, vector, space, corpus_type, ages, stored_space_matches):
         # 拼接的片段只取自固定字段名；查询文本、向量和过滤值一律绑定参数。
         source = " FROM knowledge_chunks c JOIN knowledge_documents d ON d.id = c.document_id WHERE TRUE"
         params = {"space": space, "vec": json.dumps(vector), "limit": RECALL_LIMIT,
                   "needle": normalized(q), "tsquery": " | ".join(sorted(set(tokens(q))))}
-        for field, value in (("corpus_type", corpus_type), ("age_band", age_band)):
-            if value is not None:
-                source += f" AND d.{field} = :{field}"
-                params[field] = value
+        if corpus_type is not None:
+            source += " AND d.corpus_type = :corpus_type"
+            params["corpus_type"] = corpus_type
+        if ages:
+            source += " AND d.age_band = ANY(:ages)"
+            params["ages"] = list(ages)
         columns = set(self.db.scalars(text(
             "SELECT attname FROM pg_attribute WHERE attrelid = 'knowledge_chunks'::regclass "
             "AND attname IN ('embedding', 'search_tsv') AND NOT attisdropped"
         )))
         if "search_tsv" not in columns:
             # Worker 可先独立 create_all；后端迁移完成之前也能读取便携表。
-            rows = self._rows(corpus_type, age_band)
+            rows = self._rows(corpus_type, ages)
             return self._cosine(rows, vector, space), _bm25(rows, q)
         if "embedding" in columns and stored_space_matches:
             distance = "c.embedding <=> CAST(:vec AS vector)"
@@ -182,7 +187,7 @@ class HybridRetriever:
                 " ORDER BY distance, chunk_code LIMIT :limit"
             ), params).all()
         else:
-            dense = self._cosine(self._rows(corpus_type, age_band), vector, space)
+            dense = self._cosine(self._rows(corpus_type, ages), vector, space)
 
         # GIN 查中文 N-gram 的并集，覆盖题名和正文；原样命中编号、题名、关键词另加权。
         tsquery = "to_tsquery('simple', :tsquery)"

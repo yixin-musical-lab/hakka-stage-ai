@@ -11,14 +11,14 @@ from unittest.mock import patch
 from urllib.parse import urlencode, urlsplit
 from urllib.error import URLError
 
-from sqlalchemy import create_engine, func, select
+from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.api.dependencies import get_current_user
 from app.core.config import Settings
 from app.core.database import Base, get_db
-from app.core.schema_migrations import run_schema_migrations
+from app.core.schema_migrations import SCHEMA_MIGRATIONS, run_schema_migrations
 from app.main import app, startup
 from app.models import KnowledgeChunk, KnowledgeDocument
 from app.rag.citations import verify_citations
@@ -102,6 +102,33 @@ class HybridRagTests(unittest.TestCase):
             self.assertEqual(before.id, after.id)
             self.assertNotEqual(before.embedding_json, after.embedding_json)
             self.assertNotIn("HK-002", self.db.scalars(select(KnowledgeChunk.chunk_code)).all())
+
+    @unittest.skipUnless(os.getenv("RAG_TEST_POSTGRES_URL"), "可设置临时 pgvector 测试库以执行真实 DDL")
+    def test_pg16_writable_vector_backfill_and_index(self):
+        engine = create_engine(os.environ["RAG_TEST_POSTGRES_URL"])
+        self.addCleanup(engine.dispose)
+        with engine.begin() as conn:
+            conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+            conn.execute(text("CREATE TEMP TABLE knowledge_chunks (embedding_json jsonb) ON COMMIT DROP"))
+            vector = json.dumps([1.0] + [0.0]*1023)
+            conn.execute(text("INSERT INTO knowledge_chunks VALUES (CAST(:vec AS jsonb)), ('[]')"), {"vec": vector})
+            migration = next(m for m in SCHEMA_MIGRATIONS if m.version == "20261124_03_knowledge_vector")
+            for _ in range(2):
+                for sql in migration.statements:
+                    conn.execute(text(sql))
+            self.assertEqual(conn.scalar(text("SELECT count(embedding) FROM knowledge_chunks")), 1)
+            self.assertEqual(conn.scalar(text("SELECT max(vector_dims(embedding)) FROM knowledge_chunks")), 1024)
+            conn.execute(text("UPDATE knowledge_chunks SET embedding = CAST(:vec AS vector(1024))"), {"vec": vector})
+            self.assertEqual(conn.scalar(text("SELECT count(embedding) FROM knowledge_chunks")), 2)
+
+    def test_general_age_filter_reaches_both_channels(self):
+        sync_seed(self.db, self.encoder)
+        args = ("闭灯奔跑交叉", "child_stage_safety", "6-8")
+        self.assertTrue(all(h.age_band == "6-8" for h in self.retriever.search(*args)))
+        hits = self.retriever.search(*args, include_general=True)
+        general = next(h for h in hits if h.chunk_code == "SF-012")
+        self.assertIsNotNone(general.dense_score)
+        self.assertIsNotNone(general.sparse_score)
 
     def test_rrf_first_three_include_grounded_culture_and_safety(self):
         sync_seed(self.db, self.encoder)

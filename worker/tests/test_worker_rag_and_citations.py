@@ -50,6 +50,11 @@ class WorkerRagTests(unittest.TestCase):
                 self.assertEqual([h.chunk_code for h in self.retriever.search(q, corpus, age)], [code])
         self.assertEqual(self.retriever.search("茶", "hakka_culture", "6-8"), [])
 
+    def test_general_rules_are_opt_in(self):
+        hits = self.retriever.search("复盘观察", age_band="6-8", include_general=True)
+        self.assertEqual({h.age_band for h in hits}, {"6-8", "all"})
+        self.assertEqual({h.age_band for h in self.retriever.search("复盘观察", age_band="6-8")}, {"6-8"})
+
     def test_grounding_checks_every_candidate_and_excerpt(self):
         hits = self.retriever.search("托举", "child_stage_safety")
         valid = {"notes": "教室动作 [SF-010]", "citations": [{"chunk_code": "SF-010", "excerpt": "禁止空中托举"}]}

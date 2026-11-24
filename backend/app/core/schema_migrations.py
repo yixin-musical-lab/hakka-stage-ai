@@ -54,17 +54,22 @@ SCHEMA_MIGRATIONS = (
     ),
     SchemaMigration(
         version="20261124_03_knowledge_vector",
-        description="从 JSON 向量生成原生向量列并建立余弦 HNSW 索引",
+        description="回填普通原生向量列并建立余弦 HNSW 索引",
         requires_vector=True,
         statements=(
-            """
-            ALTER TABLE knowledge_chunks ADD COLUMN IF NOT EXISTS embedding vector(1024)
-            GENERATED ALWAYS AS (CASE WHEN jsonb_array_length(embedding_json) = 1024
-                THEN embedding_json::text::vector(1024) END) STORED
-            """,
+            "ALTER TABLE knowledge_chunks ADD COLUMN IF NOT EXISTS embedding vector(1024)",
+            """UPDATE knowledge_chunks SET embedding = embedding_json::text::vector(1024)
+               WHERE embedding IS NULL AND jsonb_array_length(embedding_json) = 1024""",
             """CREATE INDEX IF NOT EXISTS ix_knowledge_chunks_embedding
                ON knowledge_chunks USING hnsw (embedding vector_cosine_ops)""",
         ),
+    ),
+    # 已登记旧版本的库也要转为可写列。DROP EXPRESSION 保留历史数据和 HNSW 索引。
+    SchemaMigration(
+        version="20261124_04_writable_knowledge_vector",
+        description="将已部署的生成列平滑转换为普通向量列",
+        requires_vector=True,
+        statements=("ALTER TABLE knowledge_chunks ALTER COLUMN embedding DROP EXPRESSION IF EXISTS",),
     ),
 )
 
