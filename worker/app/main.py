@@ -21,6 +21,7 @@ from app.models import (
     RoleTrainingPlan,
     SongAdaptation,
 )
+from app.trace import bind_trace_id
 
 running = True
 LESSON_PLAN_QUEUE = "ai:lesson_plan"
@@ -96,6 +97,14 @@ def _dispatch_task(
     llm_client: LLMClient,
     media_processor: MediaGenerationProcessor | None = None,
 ) -> None:
+    """绑定整次消费的链路号，旧版队列消息也能继续执行。"""
+
+    with bind_trace_id(payload.get("trace_id")) as trace_id:
+        print(f"消费任务 trace_id={trace_id} task={payload.get('task_id')} type={payload.get('task_type')}", flush=True)
+        _process_task(payload, llm_client, media_processor)
+
+
+def _process_task(payload: dict, llm_client: LLMClient, media_processor: MediaGenerationProcessor | None) -> None:
     """根据 task_type 分发不同业务任务。"""
 
     task_type = payload.get("task_type")

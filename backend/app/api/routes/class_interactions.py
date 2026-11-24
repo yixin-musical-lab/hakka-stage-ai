@@ -85,6 +85,7 @@ def generate_class_interaction(
         enqueue_class_interaction_task(
             {
                 "task_id": task.id,
+                "trace_id": task.trace_id,
                 "class_interaction_id": class_interaction.id,
                 "task_type": task.task_type,
             }

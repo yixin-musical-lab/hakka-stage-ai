@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
+from app.core.trace import get_trace_id
 
 
 def _uuid() -> uuid.UUID:
@@ -100,6 +101,11 @@ class AiTask(Base):
     __tablename__ = "ai_tasks"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    # 旧任务经迁移后使用空链路号和第零代租约，新任务在写入时绑定当前链路。
+    trace_id: Mapped[str] = mapped_column(String(64), index=True, default=get_trace_id, server_default="")
+    lease_epoch: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    lease_expires_at: Mapped[datetime | None] = mapped_column(DateTime)
+    checkpoint_step: Mapped[str] = mapped_column(String(80), default="", server_default="")
     task_type: Mapped[str] = mapped_column(String(80))
     status: Mapped[str] = mapped_column(String(40), default="PENDING")
     progress: Mapped[int] = mapped_column(Integer, default=0)

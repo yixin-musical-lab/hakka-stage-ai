@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import CurrentUser
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.core.trace import get_trace_id
 from app.models import (
     AiTask,
     MediaAsset,
@@ -164,7 +165,10 @@ def _create_generation_record(
     db.add_all([run, task])
     db.commit()
     try:
-        enqueue_media_task({"task_type": "media_generation.run", "task_id": task.id, "generation_id": generation.id})
+        enqueue_media_task({
+            "task_type": "media_generation.run", "task_id": task.id,
+            "generation_id": generation.id, "trace_id": task.trace_id,
+        })
     except QueueUnavailableError as exc:
         generation.status = task.status = "FAILED"
         run.provider_status = "FAILED"
@@ -537,7 +541,7 @@ def cancel_media_generation(generation_id: UUID, current_user: CurrentUser, db: 
     if run:
         run.provider_status = "CANCEL_REQUESTED"
     db.commit()
-    enqueue_media_task({"task_type": "media_generation.cancel", "generation_id": record.id})
+    enqueue_media_task({"task_type": "media_generation.cancel", "generation_id": record.id, "trace_id": get_trace_id()})
     return _generation_response(db, record)
 
 
@@ -548,7 +552,7 @@ def refresh_media_generation(generation_id: UUID, current_user: CurrentUser, db:
     if run and record.status not in {"SUCCEEDED", "FAILED", "CANCELLED"}:
         run.next_poll_at = datetime.utcnow()
         db.commit()
-        enqueue_media_task({"task_type": "media_generation.poll", "generation_id": record.id})
+        enqueue_media_task({"task_type": "media_generation.poll", "generation_id": record.id, "trace_id": get_trace_id()})
     return _generation_response(db, record)
 
 

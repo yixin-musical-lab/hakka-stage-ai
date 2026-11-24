@@ -7,6 +7,7 @@ from fastapi.responses import PlainTextResponse, StreamingResponse
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import CurrentUser
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.llm_options import REASONING_LEVELS, is_supported_model
@@ -26,6 +27,7 @@ from app.schemas import (
     RehearsalReviewUpdateRequest,
     RehearsalVideoUploadResponse,
 )
+from app.services.harness_metrics_service import record_edit_metric
 from app.services.rehearsal_review_queue import QueueUnavailableError, enqueue_rehearsal_review_task
 from app.services.rehearsal_review_service import (
     delete_rehearsal_review_with_related_data,
@@ -210,6 +212,7 @@ def generate_rehearsal_review(
         enqueue_rehearsal_review_task(
             {
                 "task_id": task.id,
+                "trace_id": task.trace_id,
                 "rehearsal_review_id": review.id,
                 "task_type": task.task_type,
             }
@@ -270,14 +273,16 @@ def get_rehearsal_review(
 def update_rehearsal_review(
     rehearsal_review_id: UUID,
     request: RehearsalReviewUpdateRequest,
+    current_user: CurrentUser,
     db: Session = Depends(get_db),
 ) -> RehearsalReviewResponse:
     """保存人工确认稿，并保留原始 AI 初稿供后续回溯。"""
 
-    review = db.get(RehearsalReview, rehearsal_review_id)
+    review = db.get(RehearsalReview, rehearsal_review_id, with_for_update=True)
     if review is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="排练复盘报告不存在。")
     edited_content = request.edited_content.model_dump()
+    record_edit_metric(db, "rehearsal_review", review, request.edited_content, str(current_user.id))
     review.edited_content = edited_content
     review.content = review.content or edited_content
     review.title = request.edited_content.title

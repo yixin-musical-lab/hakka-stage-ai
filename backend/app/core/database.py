@@ -1,9 +1,18 @@
 from collections.abc import Generator
 
 from sqlalchemy import create_engine
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import get_settings
+
+
+@compiles(JSONB, "sqlite")
+def _compile_legacy_jsonb(column_type, compiler, **kwargs) -> str:
+    """允许旧业务表与 Harness 表一起在 SQLite 建表，JSON 的值仍由 SQLAlchemy 编解码。"""
+
+    return "JSON"
 
 
 class Base(DeclarativeBase):

@@ -6,6 +6,7 @@ from fastapi.responses import PlainTextResponse
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import CurrentUser
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.llm_options import is_supported_model, is_supported_reasoning_level, models_for_provider
@@ -32,6 +33,7 @@ from app.schemas import (
     SongAdaptationSummaryResponse,
     SongAdaptationUpdateRequest,
 )
+from app.services.harness_metrics_service import record_edit_metric
 from app.services.musical_queue import (
     QueueUnavailableError,
     enqueue_musical_fusion_task,
@@ -114,6 +116,7 @@ def generate_musical_script(
         enqueue_musical_script_task(
             {
                 "task_id": task.id,
+                "trace_id": task.trace_id,
                 "musical_script_id": musical_script.id,
                 "project_id": project.id,
                 "task_type": task.task_type,
@@ -159,15 +162,17 @@ def get_musical_script(musical_script_id: UUID, db: Session = Depends(get_db)) -
 def update_musical_script(
     musical_script_id: UUID,
     request: MusicalScriptUpdateRequest,
+    current_user: CurrentUser,
     db: Session = Depends(get_db),
 ) -> MusicalScriptResponse:
     """保存编导确认或修改后的剧本版本。"""
 
-    musical_script = db.get(MusicalScript, musical_script_id)
+    musical_script = db.get(MusicalScript, musical_script_id, with_for_update=True)
     if musical_script is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="剧本不存在。")
 
     edited_content = request.edited_content.model_dump()
+    record_edit_metric(db, "musical_script", musical_script, request.edited_content, str(current_user.id))
     musical_script.edited_content = edited_content
     musical_script.content = musical_script.content or edited_content
     musical_script.title = request.edited_content.title
@@ -275,6 +280,7 @@ def generate_song_adaptation(
         enqueue_song_adaptation_task(
             {
                 "task_id": task.id,
+                "trace_id": task.trace_id,
                 "song_adaptation_id": song_adaptation.id,
                 "musical_script_id": musical_script.id,
                 "project_id": musical_script.project_id,
@@ -333,15 +339,17 @@ def get_song_adaptation(song_adaptation_id: UUID, db: Session = Depends(get_db))
 def update_song_adaptation(
     song_adaptation_id: UUID,
     request: SongAdaptationUpdateRequest,
+    current_user: CurrentUser,
     db: Session = Depends(get_db),
 ) -> SongAdaptationResponse:
     """保存音乐负责人或编导确认后的唱段适配版本。"""
 
-    song_adaptation = db.get(SongAdaptation, song_adaptation_id)
+    song_adaptation = db.get(SongAdaptation, song_adaptation_id, with_for_update=True)
     if song_adaptation is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="唱段适配不存在。")
 
     edited_content = request.edited_content.model_dump()
+    record_edit_metric(db, "song_adaptation", song_adaptation, request.edited_content, str(current_user.id))
     song_adaptation.edited_content = edited_content
     song_adaptation.content = song_adaptation.content or edited_content
     song_adaptation.title = request.edited_content.title
@@ -496,6 +504,7 @@ def generate_musical_fusion_plan(
         enqueue_musical_fusion_task(
             {
                 "task_id": task.id,
+                "trace_id": task.trace_id,
                 "musical_fusion_plan_id": musical_fusion_plan.id,
                 "musical_script_id": musical_script.id,
                 "song_adaptation_id": song_adaptation.id if song_adaptation else None,
@@ -558,15 +567,17 @@ def get_musical_fusion_plan(
 def update_musical_fusion_plan(
     musical_fusion_plan_id: UUID,
     request: MusicalFusionPlanUpdateRequest,
+    current_user: CurrentUser,
     db: Session = Depends(get_db),
 ) -> MusicalFusionPlanResponse:
     """保存编导确认后的 M04 内容并同步列表摘要字段。"""
 
-    plan = db.get(MusicalFusionPlan, musical_fusion_plan_id)
+    plan = db.get(MusicalFusionPlan, musical_fusion_plan_id, with_for_update=True)
     if plan is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="歌舞融合方案不存在。")
 
     edited_content = request.edited_content.model_dump()
+    record_edit_metric(db, "musical_fusion", plan, request.edited_content, str(current_user.id))
     plan.edited_content = edited_content
     plan.content = plan.content or edited_content
     plan.title = request.edited_content.title
@@ -695,6 +706,7 @@ def generate_role_training_plan(
         enqueue_role_training_task(
             {
                 "task_id": task.id,
+                "trace_id": task.trace_id,
                 "role_training_plan_id": role_training_plan.id,
                 "musical_script_id": musical_script.id,
                 "project_id": musical_script.project_id,
@@ -753,15 +765,17 @@ def get_role_training_plan(role_training_plan_id: UUID, db: Session = Depends(ge
 def update_role_training_plan(
     role_training_plan_id: UUID,
     request: RoleTrainingPlanUpdateRequest,
+    current_user: CurrentUser,
     db: Session = Depends(get_db),
 ) -> RoleTrainingPlanResponse:
     """保存老师确认或修改后的分角色训练计划。"""
 
-    role_training_plan = db.get(RoleTrainingPlan, role_training_plan_id)
+    role_training_plan = db.get(RoleTrainingPlan, role_training_plan_id, with_for_update=True)
     if role_training_plan is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="分角色训练计划不存在。")
 
     edited_content = request.edited_content.model_dump()
+    record_edit_metric(db, "role_training", role_training_plan, request.edited_content, str(current_user.id))
     role_training_plan.edited_content = edited_content
     role_training_plan.content = role_training_plan.content or edited_content
     role_training_plan.title = request.edited_content.title

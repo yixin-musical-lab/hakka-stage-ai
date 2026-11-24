@@ -11,6 +11,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.config import WorkerSettings
 from app.llm_options import REASONING_LEVELS, provider_models
+from app.model_router import ModelRouter, extract_usage
 from app.schemas import (
     ClassInteractionContent,
     LessonPlanContent,
@@ -134,7 +135,19 @@ class LLMClient:
 
     def __init__(self, settings: WorkerSettings) -> None:
         self.settings = settings
+        self.model_router = ModelRouter(settings)
         self.clients: dict[str, OpenAI] = {}
+
+    def _resolve_model(self, input_snapshot: dict[str, Any]) -> tuple[str, str]:
+        """智能体步骤显式指定档位时按环境路由；普通任务沿用创建时冻结的选项。"""
+
+        if "model_tier" in input_snapshot:
+            return self.model_router.resolve(input_snapshot["model_tier"])
+        provider = str(input_snapshot.get("llm_provider") or self.settings.llm_default_provider)
+        model = str(input_snapshot.get("llm_model") or self.settings.llm_default_model)
+        if model not in provider_models(provider):
+            raise RuntimeError(f"{provider} 不支持模型 {model}。")
+        return provider, model
 
     def _client(self, provider: str) -> OpenAI:
         """按供应商延迟创建 OpenAI 兼容客户端。"""
@@ -153,11 +166,8 @@ class LLMClient:
     def generate_lesson_plan(self, input_snapshot: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         """调用 LLM 生成结构化教案，并返回教案内容和脱敏后的模型信息。"""
 
-        provider = str(input_snapshot.get("llm_provider") or self.settings.llm_default_provider)
-        model = str(input_snapshot.get("llm_model") or self.settings.llm_default_model)
+        provider, model = self._resolve_model(input_snapshot)
         reasoning_level = str(input_snapshot.get("reasoning_level") or self.settings.llm_default_reasoning_level)
-        if model not in provider_models(provider):
-            raise RuntimeError(f"{provider} 不支持模型 {model}。")
         extra_body = self._reasoning_extra_body(provider, reasoning_level)
 
         if self.settings.llm_mock_mode:
@@ -182,11 +192,8 @@ class LLMClient:
     def generate_lesson_plan_variant(self, input_snapshot: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         """基于冻结的原教案确认稿生成一个结构化 T02 变体。"""
 
-        provider = str(input_snapshot.get("llm_provider") or self.settings.llm_default_provider)
-        model = str(input_snapshot.get("llm_model") or self.settings.llm_default_model)
+        provider, model = self._resolve_model(input_snapshot)
         reasoning_level = str(input_snapshot.get("reasoning_level") or self.settings.llm_default_reasoning_level)
-        if model not in provider_models(provider):
-            raise RuntimeError(f"{provider} 不支持模型 {model}。")
         if input_snapshot.get("variant_type") not in {"younger", "basic", "advanced", "performance"}:
             raise RuntimeError("不支持的教案变体类型。")
         if not input_snapshot.get("source_content"):
@@ -215,11 +222,8 @@ class LLMClient:
     def generate_musical_script(self, input_snapshot: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         """调用 LLM 生成结构化歌舞剧剧本。"""
 
-        provider = str(input_snapshot.get("llm_provider") or self.settings.llm_default_provider)
-        model = str(input_snapshot.get("llm_model") or self.settings.llm_default_model)
+        provider, model = self._resolve_model(input_snapshot)
         reasoning_level = str(input_snapshot.get("reasoning_level") or self.settings.llm_default_reasoning_level)
-        if model not in provider_models(provider):
-            raise RuntimeError(f"{provider} 不支持模型 {model}。")
         extra_body = self._reasoning_extra_body(provider, reasoning_level)
 
         if self.settings.llm_mock_mode:
@@ -244,11 +248,8 @@ class LLMClient:
     def generate_song_adaptation(self, input_snapshot: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         """调用 LLM 生成结构化唱段适配与歌词改写建议。"""
 
-        provider = str(input_snapshot.get("llm_provider") or self.settings.llm_default_provider)
-        model = str(input_snapshot.get("llm_model") or self.settings.llm_default_model)
+        provider, model = self._resolve_model(input_snapshot)
         reasoning_level = str(input_snapshot.get("reasoning_level") or self.settings.llm_default_reasoning_level)
-        if model not in provider_models(provider):
-            raise RuntimeError(f"{provider} 不支持模型 {model}。")
         extra_body = self._reasoning_extra_body(provider, reasoning_level)
 
         if self.settings.llm_mock_mode:
@@ -273,11 +274,8 @@ class LLMClient:
     def generate_musical_fusion(self, input_snapshot: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         """调用 LLM 生成结构化 M04 歌舞融合建议。"""
 
-        provider = str(input_snapshot.get("llm_provider") or self.settings.llm_default_provider)
-        model = str(input_snapshot.get("llm_model") or self.settings.llm_default_model)
+        provider, model = self._resolve_model(input_snapshot)
         reasoning_level = str(input_snapshot.get("reasoning_level") or self.settings.llm_default_reasoning_level)
-        if model not in provider_models(provider):
-            raise RuntimeError(f"{provider} 不支持模型 {model}。")
         extra_body = self._reasoning_extra_body(provider, reasoning_level)
 
         if self.settings.llm_mock_mode:
@@ -302,11 +300,8 @@ class LLMClient:
     def generate_role_training(self, input_snapshot: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         """调用 LLM 生成结构化分角色训练计划。"""
 
-        provider = str(input_snapshot.get("llm_provider") or self.settings.llm_default_provider)
-        model = str(input_snapshot.get("llm_model") or self.settings.llm_default_model)
+        provider, model = self._resolve_model(input_snapshot)
         reasoning_level = str(input_snapshot.get("reasoning_level") or self.settings.llm_default_reasoning_level)
-        if model not in provider_models(provider):
-            raise RuntimeError(f"{provider} 不支持模型 {model}。")
         extra_body = self._reasoning_extra_body(provider, reasoning_level)
 
         if self.settings.llm_mock_mode:
@@ -331,11 +326,8 @@ class LLMClient:
     def generate_class_interaction(self, input_snapshot: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         """调用 LLM 生成老师可现场执行的结构化课堂互动方案。"""
 
-        provider = str(input_snapshot.get("llm_provider") or self.settings.llm_default_provider)
-        model = str(input_snapshot.get("llm_model") or self.settings.llm_default_model)
+        provider, model = self._resolve_model(input_snapshot)
         reasoning_level = str(input_snapshot.get("reasoning_level") or self.settings.llm_default_reasoning_level)
-        if model not in provider_models(provider):
-            raise RuntimeError(f"{provider} 不支持模型 {model}。")
         extra_body = self._reasoning_extra_body(provider, reasoning_level)
 
         if self.settings.llm_mock_mode:
@@ -360,11 +352,8 @@ class LLMClient:
     def generate_rehearsal_review(self, input_snapshot: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         """根据人工观察记录生成结构化 M08 复盘报告。"""
 
-        provider = str(input_snapshot.get("llm_provider") or self.settings.llm_default_provider)
-        model = str(input_snapshot.get("llm_model") or self.settings.llm_default_model)
+        provider, model = self._resolve_model(input_snapshot)
         reasoning_level = str(input_snapshot.get("reasoning_level") or self.settings.llm_default_reasoning_level)
-        if model not in provider_models(provider):
-            raise RuntimeError(f"{provider} 不支持模型 {model}。")
         extra_body = self._reasoning_extra_body(provider, reasoning_level)
 
         if self.settings.llm_mock_mode:
@@ -427,7 +416,7 @@ class LLMClient:
         if response.choices[0].finish_reason == "length":
             raise RuntimeError(truncated_message)
 
-        validated = self._parse_structured_message(
+        validated, repair_usage = self._parse_structured_message(
             message=message,
             schema_model=schema_model,
             repair_prompt=repair_prompt,
@@ -436,6 +425,9 @@ class LLMClient:
             extra_body=extra_body,
             parse_error_label=parse_error_label,
         )
+        # 保留供应商原始 usage；标准化用量还计入一次可能发生的 JSON 修复调用。
+        generation_usage = extract_usage(response.usage)
+        token_usage = {key: value + repair_usage.get(key, 0) for key, value in generation_usage.items()}
         model_info = {
             "provider": provider,
             "model": model,
@@ -445,6 +437,7 @@ class LLMClient:
             "generated_at": datetime.utcnow().isoformat(timespec="seconds") + "Z",
             "finish_reason": response.choices[0].finish_reason,
             "usage": response.usage.model_dump() if response.usage else None,
+            "token_usage": token_usage,
         }
         return validated, model_info
 
@@ -496,7 +489,7 @@ class LLMClient:
         model: str,
         extra_body: dict[str, Any],
         parse_error_label: str,
-    ) -> dict[str, Any]:
+    ) -> tuple[dict[str, Any], dict[str, int]]:
         """解析并校验结构化 JSON；失败时让模型只做一次 JSON 修复。
 
         一些模型即使开启 json_object，也可能在长中文字符串里漏逗号或未转义引号。
@@ -505,13 +498,13 @@ class LLMClient:
 
         try:
             content = json.loads(self._strip_json_fence(message))
-            return schema_model.model_validate(content).model_dump()
+            return schema_model.model_validate(content).model_dump(), {}
         except (JSONDecodeError, ValidationError) as exc:
-            repaired_message = self._repair_json_message(message, exc, repair_prompt, provider, model, extra_body)
+            repaired_message, usage = self._repair_json_message(message, exc, repair_prompt, provider, model, extra_body)
 
         try:
             repaired_content = json.loads(self._strip_json_fence(repaired_message))
-            return schema_model.model_validate(repaired_content).model_dump()
+            return schema_model.model_validate(repaired_content).model_dump(), usage
         except (JSONDecodeError, ValidationError) as repaired_exc:
             raise RuntimeError(
                 f"模型返回的{parse_error_label}无法解析，自动修复后仍失败：{type(repaired_exc).__name__}: {repaired_exc}"
@@ -525,7 +518,7 @@ class LLMClient:
         provider: str,
         model: str,
         extra_body: dict[str, Any],
-    ) -> str:
+    ) -> tuple[str, dict[str, int]]:
         """请求模型把 malformed JSON 修复为合法 JSON。"""
 
         repair_response = self._chat_completion(
@@ -550,7 +543,7 @@ class LLMClient:
         repaired_message = repair_response.choices[0].message.content
         if not repaired_message:
             raise RuntimeError("模型 JSON 修复结果为空。")
-        return repaired_message
+        return repaired_message, extract_usage(repair_response.usage)
 
     def _request_timeout(self, model: str, reasoning_level: str) -> float:
         """根据模型和推理强度给请求留出合理超时。
@@ -703,6 +696,7 @@ class LLMClient:
             "generated_at": datetime.utcnow().isoformat(timespec="seconds") + "Z",
             "finish_reason": "mock_mode",
             "usage": None,
+            "token_usage": extract_usage(None),
         }
         return content, model_info
 
@@ -804,6 +798,7 @@ class LLMClient:
             "generated_at": datetime.utcnow().isoformat(timespec="seconds") + "Z",
             "finish_reason": "mock_mode",
             "usage": None,
+            "token_usage": extract_usage(None),
         }
         return content, model_info
 
@@ -1361,4 +1356,5 @@ class LLMClient:
             "generated_at": datetime.utcnow().isoformat(timespec="seconds") + "Z",
             "finish_reason": "mock_mode",
             "usage": None,
+            "token_usage": extract_usage(None),
         }

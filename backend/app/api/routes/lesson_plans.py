@@ -7,10 +7,12 @@ from fastapi.responses import PlainTextResponse
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import CurrentUser
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.llm_options import is_supported_model, is_supported_reasoning_level, models_for_provider
 from app.models import AiTask, Course, LessonPlan, LessonPlanVariant
+from app.services.harness_metrics_service import record_edit_metric
 from app.services.lesson_plan_queue import QueueUnavailableError, enqueue_lesson_plan_task
 from app.services.lesson_plan_service import (
     build_course_title,
@@ -89,6 +91,7 @@ def generate_lesson_plan(
         enqueue_lesson_plan_task(
             {
                 "task_id": task.id,
+                "trace_id": task.trace_id,
                 "lesson_plan_id": lesson_plan.id,
                 "course_id": course.id,
                 "task_type": task.task_type,
@@ -216,6 +219,7 @@ def generate_lesson_plan_variant(
         enqueue_lesson_plan_task(
             {
                 "task_id": task.id,
+                "trace_id": task.trace_id,
                 "lesson_plan_id": lesson_plan.id,
                 "course_id": course.id,
                 "task_type": task.task_type,
@@ -325,15 +329,17 @@ def delete_lesson_plan(lesson_plan_id: UUID, db: Session = Depends(get_db)) -> R
 def update_lesson_plan(
     lesson_plan_id: UUID,
     request: LessonPlanUpdateRequest,
+    current_user: CurrentUser,
     db: Session = Depends(get_db),
 ) -> LessonPlanResponse:
     """保存老师确认或修改后的教案版本。"""
 
-    lesson_plan = db.get(LessonPlan, lesson_plan_id)
+    lesson_plan = db.get(LessonPlan, lesson_plan_id, with_for_update=True)
     if lesson_plan is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="教案不存在。")
 
     edited_content = request.edited_content.model_dump()
+    record_edit_metric(db, "lesson_plan", lesson_plan, request.edited_content, str(current_user.id))
     lesson_plan.edited_content = edited_content
     lesson_plan.content = lesson_plan.content or edited_content
     lesson_plan.title = request.edited_content.title

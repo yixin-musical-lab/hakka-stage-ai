@@ -1,12 +1,14 @@
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.database import init_db
+from app.core.trace import TraceIdMiddleware
 from app.services.account_bootstrap import ensure_bootstrap_account
 
 settings = get_settings()
@@ -52,7 +54,9 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Trace-Id"],
 )
+app.add_middleware(TraceIdMiddleware)
 
 # T06 练习视频仍保存在开发期本地目录，并通过 /uploads 暴露给前端预览和回填。
 # M08 排练复盘视频已单独使用 MinIO 私有桶和后端代理接口，两条链路暂不混改。
@@ -61,6 +65,13 @@ upload_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=upload_dir), name="uploads")
 
 app.include_router(api_router)
+
+
+@app.exception_handler(Exception)
+async def traced_server_error(request: Request, _error: Exception) -> PlainTextResponse:
+    """保留服务端异常的默认正文，补上外层错误响应所需的原请求链路号。"""
+
+    return PlainTextResponse("Internal Server Error", status_code=500, headers={"X-Trace-Id": request.state.trace_id})
 
 
 @app.on_event("startup")

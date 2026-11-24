@@ -24,6 +24,12 @@ class WorkerSettings(BaseModel):
     llm_default_provider: str = "deepseek"
     llm_default_model: str = "deepseek-v4-flash"
     llm_default_reasoning_level: str = "standard"
+    # 智能体按步骤指定档位，已有业务请求继续使用其冻结的供应商和模型。
+    harness_lite_provider: str = "deepseek"
+    harness_lite_model: str = "deepseek-v4-flash"
+    harness_pro_provider: str = "deepseek"
+    harness_pro_model: str = "deepseek-v4-pro"
+    harness_lease_seconds: int = 300
     llm_mock_mode: bool = False
     llm_timeout_seconds: float = 120.0
     minio_endpoint: str = "http://localhost:9000"
@@ -66,6 +72,11 @@ def get_settings() -> WorkerSettings:
 
     return WorkerSettings(
         project_name=getenv("PROJECT_NAME", "hakka-stage-ai"),
+        harness_lite_provider=getenv("HARNESS_LITE_PROVIDER", "deepseek"),
+        harness_lite_model=getenv("HARNESS_LITE_MODEL", "deepseek-v4-flash"),
+        harness_pro_provider=getenv("HARNESS_PRO_PROVIDER", "deepseek"),
+        harness_pro_model=getenv("HARNESS_PRO_MODEL", "deepseek-v4-pro"),
+        harness_lease_seconds=int(getenv("HARNESS_LEASE_SECONDS", "300")),
         postgres_host=getenv("POSTGRES_HOST", "localhost"),
         postgres_port=getenv("POSTGRES_PORT", "5432"),
         postgres_db=getenv("POSTGRES_DB", "hakka_stage_ai"),

@@ -31,6 +31,17 @@ SCHEMA_MIGRATIONS = (
             """,
         ),
     ),
+    SchemaMigration(
+        version="20261124_01_ai_task_harness",
+        description="为异步任务补充链路号、抢占租约和最近完成步骤",
+        statements=(
+            "ALTER TABLE ai_tasks ADD COLUMN IF NOT EXISTS trace_id VARCHAR(64) NOT NULL DEFAULT ''",
+            "CREATE INDEX IF NOT EXISTS ix_ai_tasks_trace_id ON ai_tasks (trace_id)",
+            "ALTER TABLE ai_tasks ADD COLUMN IF NOT EXISTS lease_epoch INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE ai_tasks ADD COLUMN IF NOT EXISTS lease_expires_at TIMESTAMP NULL",
+            "ALTER TABLE ai_tasks ADD COLUMN IF NOT EXISTS checkpoint_step VARCHAR(80) NOT NULL DEFAULT ''",
+        ),
+    ),
 )
 
 
