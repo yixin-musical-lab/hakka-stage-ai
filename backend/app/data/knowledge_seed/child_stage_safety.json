@@ -1,0 +1,272 @@
+[
+  {
+    "key": "load-younger",
+    "corpus_type": "child_stage_safety",
+    "title": "6-8岁心肺负荷与气息观察",
+    "age_band": "6-8",
+    "source_ref": "CDC《What Counts for Children and Teens》活动强度说明；以下为课程排练设计 https://www.cdc.gov/physical-activity-basics/adding-children-adolescents/what-counts.html",
+    "tags": [
+      "低龄安全",
+      "心肺负荷",
+      "气息"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "SF-001",
+        "section_title": "用说话检查看看能否继续",
+        "keywords": "6-8岁 低龄 心肺负荷 喘气",
+        "content": "6-8岁先用原地踏步配一句念白，停下问孩子能否自然说出下一句。若气促到无法舒适说话，改为坐看或休息，由教师照看。有胸痛、头晕或明显不适时立即停止活动并按学校预案处理。"
+      },
+      {
+        "chunk_code": "SF-002",
+        "section_title": "让唱句和步法轮流出现",
+        "keywords": "6-8岁 边唱边跳 换气",
+        "content": "低龄组先站定唱一短句，休止时再走到自己的地标。观察能否自然换气并看清脚下。连续两次都抢气，就缩短唱句并取消移动，允许个别孩子改做节拍提示员。"
+      },
+      {
+        "chunk_code": "SF-003",
+        "section_title": "把休息写进排练单",
+        "keywords": "6-8岁 休息 饮水",
+        "content": "老师示范时让刚完成动作的孩子回到等候点缓步或坐下。下一轮开始前先问身体感受，水杯放在远离通道的固定处；不把一次排练的时长当作所有孩子都要连续完成的运动量。"
+      }
+    ]
+  },
+  {
+    "key": "load-middle",
+    "corpus_type": "child_stage_safety",
+    "title": "8-10岁节奏组合的负荷分配",
+    "age_band": "8-10",
+    "source_ref": "CDC《What Counts for Children and Teens》活动强度说明；以下为课程排练设计 https://www.cdc.gov/physical-activity-basics/adding-children-adolescents/what-counts.html",
+    "tags": [
+      "心肺负荷",
+      "分组",
+      "换气"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "SF-004",
+        "section_title": "轮换领唱与踏步组",
+        "keywords": "8-10岁 心肺负荷 轮换",
+        "content": "一组原地唱，一组做轻步，完成一个短乐句就交换。教师听能否说话、看能否稳稳停住，再决定是否合并。跟不上的孩子可以保持原地节拍，下一轮再入组。"
+      },
+      {
+        "chunk_code": "SF-005",
+        "section_title": "在换气点减少动作",
+        "keywords": "8-10岁 气息 边唱边跳",
+        "content": "把吸气记号画在歌词休止处。先拍节奏读词，再在相同位置轻移重心；若孩子耸肩抢气或尾字总是断开，教师缩短句子，改回单项练习。"
+      }
+    ]
+  },
+  {
+    "key": "load-older",
+    "corpus_type": "child_stage_safety",
+    "title": "10-12岁合段排练与自我报告",
+    "age_band": "10-12",
+    "source_ref": "CDC《What Counts for Children and Teens》活动强度说明；以下为课程排练设计 https://www.cdc.gov/physical-activity-basics/adding-children-adolescents/what-counts.html",
+    "tags": [
+      "心肺负荷",
+      "合段",
+      "气息"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "SF-006",
+        "section_title": "一次只增加一个难点",
+        "keywords": "10-12岁 负荷 边唱边跳",
+        "content": "先让学生选可以自然说话的步速，练熟短句后只增加行进或声部中的一项。教师在段与段之间听学生描述用力感；出现头晕或不适立即停下，由教师按校内预案处理。"
+      },
+      {
+        "chunk_code": "SF-007",
+        "section_title": "把领唱留在稳定位",
+        "keywords": "10-12岁 换气 领唱",
+        "content": "换位较多的一句交给定点小组唱，移动者完成走位后再接短句。复排时记下哪一句容易吞字；先改走位与呼吸安排，再决定是否连续合段。"
+      }
+    ]
+  },
+  {
+    "key": "floor-risk",
+    "corpus_type": "child_stage_safety",
+    "title": "低龄排练的禁止动作和替代画面",
+    "age_band": "6-8",
+    "source_ref": "客韵智演课程设计资料｜少儿排练安全约定（课堂示例）",
+    "tags": [
+      "托举",
+      "后手翻",
+      "跪跳",
+      "禁止"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "SF-008",
+        "section_title": "地面上的高低层次",
+        "keywords": "空中托举 连续后手翻 低龄 禁止",
+        "content": "6-8岁课堂禁止空中托举和连续后手翻。要表现飞鸟，前排站稳收臂，后排站稳展臂，两组相继抬眼。教师检查所有人都独立承重、双脚着地，才进入下一句。"
+      },
+      {
+        "chunk_code": "SF-009",
+        "section_title": "硬地上的跪姿替换",
+        "keywords": "硬地跪跳 连续翻滚 下腰",
+        "content": "普通教室禁止硬地跪跳、连续翻滚和强迫下腰。剧情需要降低视线时，以轻屈膝停顿或坐在固定稳固坐具上替代；先撤开周围道具，再由教师试走进出路线。"
+      }
+    ]
+  },
+  {
+    "key": "classroom-younger",
+    "corpus_type": "child_stage_safety",
+    "title": "6m×8m教室的低龄站位与托举禁令",
+    "age_band": "6-8",
+    "source_ref": "客韵智演课程设计资料｜少儿排练安全约定（课堂示例）",
+    "tags": [
+      "6m×8m",
+      "教室",
+      "托举",
+      "间距"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "SF-010",
+        "section_title": "8人两列的伸臂检查",
+        "keywords": "6m×8m 托举 8人 安全间距",
+        "content": "6m×8m普通教室安排8人时，先移走桌椅，保留门口与教师巡视线，再用两列各四个地标试站。孩子伸臂、侧移一步均不得碰人碰墙。本课禁止空中托举；空间不足就分批。"
+      },
+      {
+        "chunk_code": "SF-011",
+        "section_title": "16人分批进场",
+        "keywords": "6m×8m 16人 队形 轮换",
+        "content": "同一间6m×8m教室有16人，可分两组各8人轮排，一组在地标内练，另一组在教师指定的旁观区听拍。若旁观区占用出口，再缩小每批人数。换组时亮灯步行，禁止闭灯奔跑交叉。"
+      }
+    ]
+  },
+  {
+    "key": "dark-stage",
+    "corpus_type": "child_stage_safety",
+    "title": "换光、交叉与停演信号",
+    "age_band": "all",
+    "source_ref": "客韵智演课程设计资料｜少儿排练安全约定（课堂示例）",
+    "tags": [
+      "闭灯",
+      "禁止",
+      "交叉",
+      "停止"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "SF-012",
+        "section_title": "先到位再换光",
+        "keywords": "闭灯奔跑交叉 黑场 高危动作",
+        "content": "所有年龄组均禁止闭灯奔跑交叉。排练版把黑场改成亮灯定格：前组停稳，后组沿已清空的单向路线步行，教师清点到位后才发换光信号。看不清脚下时保持原位。"
+      },
+      {
+        "chunk_code": "SF-013",
+        "section_title": "全组约定停演词",
+        "keywords": "停演 口令 失误",
+        "content": "集合前约定听见“停”就收手站稳、看教师。道具落地或有人跌倒时，旁人先停住给教师留路；重新排好间距后，从上一处静止造型继续。"
+      }
+    ]
+  },
+  {
+    "key": "classroom-middle",
+    "corpus_type": "child_stage_safety",
+    "title": "8-10岁小教室的错列换位",
+    "age_band": "8-10",
+    "source_ref": "客韵智演课程设计资料｜少儿排练安全约定（课堂示例）",
+    "tags": [
+      "6m×8m",
+      "教室",
+      "间距",
+      "交叉"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "SF-014",
+        "section_title": "两列错半个位置",
+        "keywords": "6m×8m 8到16人 队形变换",
+        "content": "用两列错开的地标做迎客队形，前排先到位，后排在空隙后站定。8到16人排练时先由两名学生慢走完整路线，检查伸臂和转向均有余量，再分列加入。"
+      },
+      {
+        "chunk_code": "SF-015",
+        "section_title": "相向路线改为绕外侧",
+        "keywords": "交叉 托举 边界",
+        "content": "画出两组原先相交的路线，让其中一组停在边界等待，另一组走完再换位。普通教室排练禁止空中托举、后手翻和硬地跪跳；高潮改由前后两排依次举臂完成。"
+      }
+    ]
+  },
+  {
+    "key": "classroom-older",
+    "corpus_type": "child_stage_safety",
+    "title": "10-12岁较大编制的队形切换",
+    "age_band": "10-12",
+    "source_ref": "客韵智演课程设计资料｜少儿排练安全约定（课堂示例）",
+    "tags": [
+      "小场地",
+      "出口",
+      "队形"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "SF-016",
+        "section_title": "16人先走半编制",
+        "keywords": "6m×8m 16人 疏散",
+        "content": "在6m×8m教室排16人段落时先用半数演员试走，另外半数记录瓶颈位置。走道被背包、凳子或人的手臂占住，就把整队换位改成前后排原地转向，出口始终保持通畅。"
+      },
+      {
+        "chunk_code": "SF-017",
+        "section_title": "高潮只改变视线",
+        "keywords": "禁止 高危动作 闭灯 托举",
+        "content": "10-12岁组同样禁止空中托举、连续后手翻、硬地跪跳和闭灯奔跑交叉。高潮可用视线依次抬高、手臂形成波浪替代；观察员逐项记录谁移动、何时停、下一组何时出发。"
+      }
+    ]
+  },
+  {
+    "key": "props",
+    "corpus_type": "child_stage_safety",
+    "title": "道具传递与地面复查",
+    "age_band": "all",
+    "source_ref": "客韵智演课程设计资料｜少儿排练安全约定（课堂示例）",
+    "tags": [
+      "道具",
+      "软杯",
+      "地面"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "SF-018",
+        "section_title": "杯具始终留在个人手区",
+        "keywords": "杯花舞 道具 飞抛",
+        "content": "课堂杯花舞使用软质轻杯或徒手。组间换杯在音乐停止、两人站稳后完成，不飞抛、不把杯子伸到别人面前；破损道具单独放置，由老师收走。"
+      },
+      {
+        "chunk_code": "SF-019",
+        "section_title": "场地变了就重走",
+        "keywords": "地面 湿滑 路线",
+        "content": "走台前请老师检查地面湿滑、翘起的地贴、线缆与桌角。每换一次场地都按实际边界空手走一遍；走道未清空前，孩子留在等候点。"
+      }
+    ]
+  },
+  {
+    "key": "voice-entry",
+    "corpus_type": "child_stage_safety",
+    "title": "6-8岁合唱的自然音量与气口",
+    "age_band": "6-8",
+    "source_ref": "客韵智演课程设计资料｜少儿排练安全约定（课堂示例）",
+    "tags": [
+      "低龄",
+      "气息",
+      "边唱边跳"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "SF-020",
+        "section_title": "把长句拆为领与应",
+        "keywords": "低龄 气息 合唱",
+        "content": "孩子唱不到句末时，领唱者先说前半句，齐唱组只接后半句，每人都有自然吸气的位置。允许回到轻声念白或听唱，以吐字清楚和身体舒适作为合段条件。"
+      },
+      {
+        "chunk_code": "SF-021",
+        "section_title": "让孩子听见自己的声音",
+        "keywords": "6-8岁 喊唱 音量",
+        "content": "把伴奏调到说话声能被听见，先由老师示范轻声问候，再让孩子回应。出现持续用力喊唱就停伴奏、缩短乐句，留时间休息，不以延长憋气来换取整齐。"
+      }
+    ]
+  }
+]

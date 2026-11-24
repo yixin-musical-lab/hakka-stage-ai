@@ -10,6 +10,7 @@ from app.core.config import get_settings
 from app.core.database import init_db
 from app.core.trace import TraceIdMiddleware
 from app.services.account_bootstrap import ensure_bootstrap_account
+from app.services.knowledge_seed import seed_if_empty
 
 settings = get_settings()
 
@@ -80,3 +81,4 @@ def startup() -> None:
 
     init_db()
     ensure_bootstrap_account()
+    seed_if_empty()

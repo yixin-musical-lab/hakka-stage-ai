@@ -1,4 +1,5 @@
 from os import getenv
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -42,6 +43,11 @@ class Settings(BaseModel):
     practice_max_upload_mb: int = 200
     deepseek_api_key: str = ""
     deepseek_base_url: str = "https://api.deepseek.com"
+    # 两端必须使用相同的编码配置；1024 与 pgvector 迁移的列宽一致。
+    rag_embedding_provider: Literal["auto", "mock_hash", "qwen"] = "auto"
+    rag_embedding_model: str = "text-embedding-v3"
+    rag_embedding_dim: Literal[1024] = 1024
+    rag_embedding_timeout_seconds: float = 10.0
     qwen_api_key: str = ""
     qwen_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     # Wan 2.7 视频接口使用百炼原生异步协议，不能复用 OpenAI 兼容接口地址。
@@ -174,6 +180,10 @@ def get_settings() -> Settings:
         practice_max_upload_mb=int(getenv("PRACTICE_MAX_UPLOAD_MB", "200")),
         deepseek_api_key=getenv("DEEPSEEK_API_KEY", ""),
         deepseek_base_url=getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
+        rag_embedding_provider=getenv("RAG_EMBEDDING_PROVIDER", "auto"),
+        rag_embedding_model=getenv("RAG_EMBEDDING_MODEL", "text-embedding-v3"),
+        rag_embedding_dim=int(getenv("RAG_EMBEDDING_DIM", "1024")),
+        rag_embedding_timeout_seconds=float(getenv("RAG_EMBEDDING_TIMEOUT_SECONDS", "10")),
         qwen_api_key=getenv("QWEN_API_KEY", ""),
         qwen_base_url=getenv("QWEN_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
         dashscope_api_key=getenv("DASHSCOPE_API_KEY", ""),

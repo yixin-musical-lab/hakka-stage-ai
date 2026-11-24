@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     container_name: hakka-stage-ai-postgres
     restart: unless-stopped
     environment:
@@ -91,6 +91,10 @@ services:
       DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
       QWEN_API_KEY: ${QWEN_API_KEY:-}
       QWEN_BASE_URL: ${QWEN_BASE_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}
+      RAG_EMBEDDING_PROVIDER: ${RAG_EMBEDDING_PROVIDER:-auto}
+      RAG_EMBEDDING_MODEL: ${RAG_EMBEDDING_MODEL:-text-embedding-v3}
+      RAG_EMBEDDING_DIM: ${RAG_EMBEDDING_DIM:-1024}
+      RAG_EMBEDDING_TIMEOUT_SECONDS: ${RAG_EMBEDDING_TIMEOUT_SECONDS:-10}
       # Wan 2.7 使用百炼原生异步视频接口，不复用 QWEN_BASE_URL 的 OpenAI 兼容路径。
       DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
       DASHSCOPE_BASE_URL: ${DASHSCOPE_BASE_URL:-https://dashscope.aliyuncs.com}
@@ -152,6 +156,10 @@ services:
       LLM_DEFAULT_REASONING_LEVEL: ${LLM_DEFAULT_REASONING_LEVEL:-standard}
       LLM_MOCK_MODE: ${LLM_MOCK_MODE:-false}
       LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-120}
+      RAG_EMBEDDING_PROVIDER: ${RAG_EMBEDDING_PROVIDER:-auto}
+      RAG_EMBEDDING_MODEL: ${RAG_EMBEDDING_MODEL:-text-embedding-v3}
+      RAG_EMBEDDING_DIM: ${RAG_EMBEDDING_DIM:-1024}
+      RAG_EMBEDDING_TIMEOUT_SECONDS: ${RAG_EMBEDDING_TIMEOUT_SECONDS:-10}
       HARNESS_LITE_PROVIDER: ${HARNESS_LITE_PROVIDER:-deepseek}
       HARNESS_LITE_MODEL: ${HARNESS_LITE_MODEL:-deepseek-v4-flash}
       HARNESS_PRO_PROVIDER: ${HARNESS_PRO_PROVIDER:-deepseek}

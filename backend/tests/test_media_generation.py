@@ -294,6 +294,14 @@ class _FakeMigrationConnection:
         self.applied = applied
         self.executed = executed
 
+    def scalar(self, statement):
+        # 模拟未安装 pgvector 扩展包的旧 PostgreSQL，引擎仍可执行原有业务迁移。
+        sql = str(statement)
+        self.executed.append(sql)
+        if "pg_available_extensions" in sql:
+            return False
+        raise AssertionError(sql)
+
     def execute(self, statement, parameters=None):
         sql = str(statement)
         self.executed.append(sql)
@@ -305,6 +313,8 @@ class _FakeMigrationConnection:
 
 
 class _FakeMigrationEngine:
+    dialect = SimpleNamespace(name="postgresql")
+
     def __init__(self):
         self.applied: set[str] = set()
         self.executed: list[str] = []

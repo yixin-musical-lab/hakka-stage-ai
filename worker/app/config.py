@@ -1,4 +1,5 @@
 from os import getenv
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -19,6 +20,11 @@ class WorkerSettings(BaseModel):
     redis_port: str = "6379"
     deepseek_api_key: str = ""
     deepseek_base_url: str = "https://api.deepseek.com"
+    # 两端必须使用相同的编码配置；1024 与 pgvector 迁移的列宽一致。
+    rag_embedding_provider: Literal["auto", "mock_hash", "qwen"] = "auto"
+    rag_embedding_model: str = "text-embedding-v3"
+    rag_embedding_dim: Literal[1024] = 1024
+    rag_embedding_timeout_seconds: float = 10.0
     qwen_api_key: str = ""
     qwen_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     llm_default_provider: str = "deepseek"
@@ -86,6 +92,10 @@ def get_settings() -> WorkerSettings:
         redis_port=getenv("REDIS_PORT", "6379"),
         deepseek_api_key=getenv("DEEPSEEK_API_KEY", ""),
         deepseek_base_url=getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
+        rag_embedding_provider=getenv("RAG_EMBEDDING_PROVIDER", "auto"),
+        rag_embedding_model=getenv("RAG_EMBEDDING_MODEL", "text-embedding-v3"),
+        rag_embedding_dim=int(getenv("RAG_EMBEDDING_DIM", "1024")),
+        rag_embedding_timeout_seconds=float(getenv("RAG_EMBEDDING_TIMEOUT_SECONDS", "10")),
         qwen_api_key=getenv("QWEN_API_KEY", ""),
         qwen_base_url=getenv("QWEN_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
         llm_default_provider=getenv("LLM_DEFAULT_PROVIDER", "deepseek"),

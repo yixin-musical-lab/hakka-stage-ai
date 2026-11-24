@@ -1,0 +1,400 @@
+[
+  {
+    "key": "moon-echo",
+    "corpus_type": "hakka_culture",
+    "title": "《月光光》的叠字与月夜回声",
+    "age_band": "6-8",
+    "source_ref": "梅州日报《远去的童谣》；课堂活动为原创改编 https://mzrb.meizhou.cn/html/2025-05/25/content_383475.htm",
+    "tags": [
+      "月光光",
+      "客家童谣",
+      "叠字"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-001",
+        "section_title": "三字起句",
+        "keywords": "月光光 叠字 念白",
+        "content": "《月光光》以月夜开头。请学生听老师用本地话念题名，在两个“光”字上各点一下掌心，最后一个字稍留长。换人领念时保留当地声调，每组用自己的速度找到句尾。"
+      },
+      {
+        "chunk_code": "HK-002",
+        "section_title": "从月色接到眼前物",
+        "keywords": "月光光 接句 原创",
+        "content": "一人指窗边的月亮，一人接自己看见的禾坪或树影。先让两句都能说清，再定停顿处。把孩子新编的句子记在“本班续词”一栏，旁边另记家人传唱的版本。"
+      }
+    ]
+  },
+  {
+    "key": "rain-beat",
+    "corpus_type": "hakka_culture",
+    "title": "《落水天》的雨声和停顿",
+    "age_band": "6-8",
+    "source_ref": "客家委员会《落水天》曲例；节拍游戏为教学改编 https://www.hakka.gov.tw/File/Attach/38252/File_71677.pdf",
+    "tags": [
+      "落水天",
+      "雨点",
+      "休止"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-003",
+        "section_title": "听重复句再进拍",
+        "keywords": "落水天 雨点 客家小调",
+        "content": "《落水天》可作客家小调的少儿唱游材料。老师先唱重复的题名，孩子只用指尖轻点手心答出雨点。领唱停顿时全班静止，让下一次起音听得清楚。"
+      },
+      {
+        "chunk_code": "HK-004",
+        "section_title": "雨声由疏到密",
+        "keywords": "落水天 强弱 节奏",
+        "content": "用指尖点掌模仿小雨，用两手轮换点膝模仿密雨，音量保持能听见同伴说话。选一名报幕员说出雨势变化，再让雨点组按他的词从密转疏。"
+      }
+    ]
+  },
+  {
+    "key": "toad-play",
+    "corpus_type": "hakka_culture",
+    "title": "《蟾蜍罗》的拟声与角色应答",
+    "age_band": "6-8",
+    "source_ref": "梅州日报《远去的童谣》；拟声游戏为教学改编 https://mzrb.meizhou.cn/html/2025-05/25/content_383475.htm",
+    "tags": [
+      "蟾蜍罗",
+      "童趣",
+      "拟声"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-005",
+        "section_title": "角色名引出拟声",
+        "keywords": "蟾蜍罗 咯咯咯 方言",
+        "content": "领念组念出“蟾蜍罗”，回应组用短促的“咯”声作答。把角色名和拟声分别写在两张卡上，教师只举其中一张，检查孩子能否听清谁先开口。"
+      },
+      {
+        "chunk_code": "HK-006",
+        "section_title": "改编动物的台词",
+        "keywords": "蟾蜍罗 童趣 接词",
+        "content": "请孩子给蟾蜍添一句问候，让对面的田鸡用另一个节奏回答。保留原来的逗趣口气；涉及取笑人的旧句用自编的动物对话替换。角色用手掌开合表现，双脚留在地标内。"
+      }
+    ]
+  },
+  {
+    "key": "sit-circle",
+    "corpus_type": "hakka_culture",
+    "title": "《排排坐唱山歌》的轮唱游戏",
+    "age_band": "6-8",
+    "source_ref": "梅州客家童谣课程研究所录《排排坐》；课堂编排为原创 https://doi.org/10.70693/rwsk.v1i5.951",
+    "tags": [
+      "排排坐",
+      "唱山歌",
+      "锣鼓"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-007",
+        "section_title": "从坐定到接唱",
+        "keywords": "排排坐唱山歌 排排坐 轮唱",
+        "content": "“排排坐”“唱山歌”都有整齐的三字节奏。老师指向第一排时，孩子坐稳念前句；指向第二排时，孩子轻拍双膝接后句。两排交换台词，比较字尾是否一起收住。"
+      },
+      {
+        "chunk_code": "HK-008",
+        "section_title": "锣声与鼓点分层",
+        "keywords": "排排坐唱山歌 分声部",
+        "content": "从童谣里的锣鼓意象分工：鼓组在膝上轻点两下，锣组张开手掌拖一个长音。领唱组先试一轮，接唱组只在听见句末以后加入，避免所有声部同时抢头。"
+      }
+    ]
+  },
+  {
+    "key": "bamboo-meter",
+    "corpus_type": "hakka_culture",
+    "title": "兴宁五句板的句数、字数与押韵",
+    "age_band": "10-12",
+    "source_ref": "中国非物质文化遗产网《竹板歌》；节奏练习为教学改编 https://www.ihchina.cn/project_details/23501/",
+    "tags": [
+      "五句板",
+      "竹板歌",
+      "押韵"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-009",
+        "section_title": "五行七字的板书",
+        "keywords": "五句板 五句七字 格律",
+        "content": "兴宁竹板歌又称五句板，是客家方言说唱。以一段五句、每句七字作课堂骨架：黑板画五行，每行七格。学生先说一句描写采茶的完整话，再逐格调整字数和停顿。"
+      },
+      {
+        "chunk_code": "HK-010",
+        "section_title": "第三句与韵脚",
+        "keywords": "五句板 韵脚 一二四五句",
+        "content": "在五句板练习中圈出第一、二、四、五句的末字，让学生按本地话听这些韵脚；第三句可转意。第五句回答开头提出的问题，全班听意义有没有收束，再听韵脚。"
+      },
+      {
+        "chunk_code": "HK-011",
+        "section_title": "分开竹板歌与山歌",
+        "keywords": "五句板 山歌 曲种",
+        "content": "把竹板伴奏的五句说唱和另一段梅州山歌分开听。前一段数句子与击板处，后一段找歌者呼应处；节目单分别写清曲种，孩子新作注明“五句板课堂习作”。"
+      }
+    ]
+  },
+  {
+    "key": "mountain-refrain",
+    "corpus_type": "hakka_culture",
+    "title": "梅州客家山歌的对答与衬词",
+    "age_band": "8-10",
+    "source_ref": "中国非物质文化遗产网《梅州客家山歌》；课堂活动为原创 https://www.ihchina.cn/art/detail/id/12424.html",
+    "tags": [
+      "客家山歌",
+      "衬词",
+      "对答"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-012",
+        "section_title": "给衬词留气口",
+        "keywords": "山歌 衬词 拖腔",
+        "content": "先念清实词，再按教师选定的唱本标出衬词。以“哎”为课堂试唱音，单独拉长一拍再接下一句。学生用手划出声音长短，听众复述实词，检查衬音有没有盖住意思。"
+      },
+      {
+        "chunk_code": "HK-013",
+        "section_title": "一问一答的即兴",
+        "keywords": "客家山歌 对唱 起兴",
+        "content": "甲组选眼前的青山或茶树设问，乙组从同一景物接一句回答。第一轮说，第二轮依同一句调子唱。教师记下哪一组接住了对方的景物，再请孩子换一个意象重试。"
+      }
+    ]
+  },
+  {
+    "key": "cup-hands",
+    "corpus_type": "hakka_culture",
+    "title": "兴宁杯花舞的手位与击杯节奏",
+    "age_band": "8-10",
+    "source_ref": "兴宁市政府杯花舞项目资料；徒手动作系课堂简化 https://www.xingning.gov.cn/xxgk/zdlyxxgk/ggwhjg/content/post_2918572.html",
+    "tags": [
+      "杯花舞",
+      "兴宁",
+      "伯公杯",
+      "手位"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-014",
+        "section_title": "先看杯声落在哪里",
+        "keywords": "杯花舞 伯公杯 击杯",
+        "content": "兴宁杯花舞以本地杯具击出节奏。课堂先听示范，模仿手腕轻合、轻分的脉冲；每人双肘留在自己身侧，教师用拍掌代替杯声，孩子说出哪一拍发生了合击。"
+      },
+      {
+        "chunk_code": "HK-015",
+        "section_title": "徒手练习合与分",
+        "keywords": "杯花舞 基础手位 律动",
+        "content": "双手在胸前以下自然托起，合拍时指尖相向，分拍时还原。先坐着练四次，再配左右移重心。儿童示范用徒手或软质杯，取消瓷杯碰击、抛接和转身挥杯。"
+      }
+    ]
+  },
+  {
+    "key": "cup-ensemble",
+    "corpus_type": "hakka_culture",
+    "title": "杯花舞小组的节奏交接",
+    "age_band": "10-12",
+    "source_ref": "兴宁市政府杯花舞项目资料；徒手动作系课堂简化 https://www.xingning.gov.cn/xxgk/zdlyxxgk/ggwhjg/content/post_2918572.html",
+    "tags": [
+      "杯花舞",
+      "合奏",
+      "错拍"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-016",
+        "section_title": "让观众看见声源",
+        "keywords": "杯花舞 强拍 分组",
+        "content": "A组表演合杯重拍，B组在两次重拍之间做一次开手。先依次示范两条声部，再合成四拍小节；观察员只标记强拍时有几组误动。"
+      },
+      {
+        "chunk_code": "HK-017",
+        "section_title": "换手与停声",
+        "keywords": "杯花舞 开合 收势",
+        "content": "领舞用垂下手掌表示停声。各人先在自己面前完成一次换手，再踏步回原点，后排检查能否看见领舞手势。停声成功后才加入下一句念白。"
+      }
+    ]
+  },
+  {
+    "key": "tea-picking",
+    "corpus_type": "hakka_culture",
+    "title": "五华采茶戏的采、收、送",
+    "age_band": "8-10",
+    "source_ref": "广东省政协《广东采茶戏的分布及其地方特点》；手位练习系课堂改编 https://www.gdwsw.gov.cn/wsgdsdjy/content/post_22112.html",
+    "tags": [
+      "采茶戏",
+      "五华",
+      "采茶手位"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-018",
+        "section_title": "劳动意象化成手位",
+        "keywords": "采茶戏 采茶 摘叶",
+        "content": "五华采茶戏可为少儿认识地方戏曲的入口。课堂拟作采茶：一手在腰侧虚托茶篓，另一手拇指与食指轻合如摘叶，再送向篓口。请观众根据手的方向猜动作。"
+      },
+      {
+        "chunk_code": "HK-019",
+        "section_title": "采茶步与短句",
+        "keywords": "采茶戏 碎步 律动",
+        "content": "用原地轻移重心代替长距离赶路，一拍看叶、二拍摘叶、三拍回手、四拍送入篓。先把动作做成连贯小句，再让旁白组配词。节目说明标记为少儿劳动拟态。"
+      }
+    ]
+  },
+  {
+    "key": "tea-fan",
+    "corpus_type": "hakka_culture",
+    "title": "采茶戏的小道具与人物视线",
+    "age_band": "10-12",
+    "source_ref": "广东省政协《广东采茶戏的分布及其地方特点》；手位练习系课堂改编 https://www.gdwsw.gov.cn/wsgdsdjy/content/post_22112.html",
+    "tags": [
+      "采茶戏",
+      "扇子",
+      "手位"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-020",
+        "section_title": "一把扇子换场景",
+        "keywords": "采茶戏 扇面 茶山",
+        "content": "教师用纸扇示范从身前缓缓展开，学生用目光跟随扇面，把观众视线引向想象的茶坡。合扇后停在腰侧，让搭档接过下一句，不在同伴面前扫扇。"
+      },
+      {
+        "chunk_code": "HK-021",
+        "section_title": "用筛茶区分角色",
+        "keywords": "采茶戏 筛茶 圆手",
+        "content": "采茶人用轻合指尖表示摘叶，筛茶人用两手端平画小圆表示筛动。暂停时请听众指出两者的手形差异；若都看成同一动作，就缩小摘叶幅度、拉开两个表演层次。"
+      }
+    ]
+  },
+  {
+    "key": "round-house",
+    "corpus_type": "hakka_culture",
+    "title": "围龙屋的半圆与禾坪",
+    "age_band": "8-10",
+    "source_ref": "梅州市人大围龙屋保护资料；队形为课堂拟形 https://www.mzrd.gov.cn/m/show/3667",
+    "tags": [
+      "围龙屋",
+      "禾坪",
+      "半圆"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-022",
+        "section_title": "把建筑画成队形",
+        "keywords": "围龙屋 半圆 堂屋",
+        "content": "围龙屋常可从前部堂横与后部弧形围屋理解。先在纸上用直线和圆弧标出两部分，孩子沿弧形地标站定，中央留出堂屋位置。由一名旁白对图指出队形对应的部位。"
+      },
+      {
+        "chunk_code": "HK-023",
+        "section_title": "禾坪作共享舞台",
+        "keywords": "围龙屋 禾坪 月池",
+        "content": "在示意图上把屋前禾坪留作活动空间，月池用一条弧线表示。群演从两侧步入禾坪时依次停下说一件日常小事；弧线只画在背景上，脚下通道保持整洁。"
+      }
+    ]
+  },
+  {
+    "key": "lei-cha",
+    "corpus_type": "hakka_culture",
+    "title": "擂茶待客的声音与圆周动作",
+    "age_band": "6-8",
+    "source_ref": "广东省侨办《中国客家博物馆》参观记录；舞台动作系教学改编 https://www.qb.gd.gov.cn/jrqx/content/post_1028435.html",
+    "tags": [
+      "擂茶",
+      "擂钵",
+      "待客"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-024",
+        "section_title": "辨认擂钵和擂棍",
+        "keywords": "擂茶 擂钵 擂棍",
+        "content": "擂茶时可用擂棍沿钵壁旋磨。课堂一手虚扶钵边，一手缓缓画圆，搭档听见“请茶”再接上奉茶手势。用空手和图片区分器具，台上无需热水或真实食材。"
+      },
+      {
+        "chunk_code": "HK-025",
+        "section_title": "从研磨到奉茶",
+        "keywords": "擂茶 客家 待客",
+        "content": "把研磨、端碗、请客分成三个定格。观众按看到的先后摆三张图卡，表演者找出最容易混淆的一格再演。教师可请家庭分享自己的用料，把差异写进旁白。"
+      }
+    ]
+  },
+  {
+    "key": "proverb-pair",
+    "corpus_type": "hakka_culture",
+    "title": "客家谚语里的成对动作",
+    "age_band": "10-12",
+    "source_ref": "《全球客家研究》客家对句理谚研究；课堂接句为原创 https://ir.lib.nycu.edu.tw/bitstream/11536/147250/1/2303-2437-1004.pdf",
+    "tags": [
+      "客家谚语",
+      "对句",
+      "方言"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-026",
+        "section_title": "口与手的对句",
+        "keywords": "客家谚语 对句 练习",
+        "content": "客家理谚常以两个相似句式并置意思。如“三日毋唸口生，三日毋做手生”，前半可由领读者念，后半由练手组应答。请本地讲述者示范读音，再标出两句相同位置的重音。"
+      },
+      {
+        "chunk_code": "HK-027",
+        "section_title": "给谚语配一个场景",
+        "keywords": "谚语 角色 生活",
+        "content": "两人演排练前后的差别：一人想得起口令却忘了动作，另一人会动作却忘了口令。演完请观众用自己的话解释对句，再说哪个动作帮助理解了谚语。"
+      }
+    ]
+  },
+  {
+    "key": "oral-variants",
+    "corpus_type": "hakka_culture",
+    "title": "梅州童谣的口传版本记录",
+    "age_band": "10-12",
+    "source_ref": "梅州日报《远去的童谣》；课堂活动为原创改编 https://mzrb.meizhou.cn/html/2025-05/25/content_383475.htm",
+    "tags": [
+      "童谣",
+      "方言",
+      "异文",
+      "采录"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-028",
+        "section_title": "同题不同词的采录卡",
+        "keywords": "月光光 方言 异文",
+        "content": "请孩子分别向熟悉这首歌的长辈听一段《月光光》，记录听到的起句、停顿和讲述地点。两种接词都保留在卡片上，排练选用其中一版时写明来源。"
+      },
+      {
+        "chunk_code": "HK-029",
+        "section_title": "观察一处童趣",
+        "keywords": "蟾蜍罗 童谣 童趣",
+        "content": "把拟声、叠字、问答各做一张标签。学生听本地童谣片段后举出听到的一种，指出具体位置；下一轮只替换一个拟声词，由同伴判断逗趣的效果是否保留下来。"
+      }
+    ]
+  },
+  {
+    "key": "field-stage",
+    "corpus_type": "hakka_culture",
+    "title": "茶山对歌的舞台空间",
+    "age_band": "all",
+    "source_ref": "中国非物质文化遗产网《梅州客家山歌》；课堂活动为原创 https://www.ihchina.cn/art/detail/id/12424.html",
+    "tags": [
+      "客家山歌",
+      "舞台",
+      "茶山"
+    ],
+    "chunks": [
+      {
+        "chunk_code": "HK-030",
+        "section_title": "隔坡应歌的调度",
+        "keywords": "山歌 对答 空间",
+        "content": "把舞台两端当作两处山坡，领唱和回应者都面向观众斜站。甲句唱尽才轮到乙句；等待组听歌并看对面，不抢到中央。用走位表现距离，声音维持自然力度。"
+      },
+      {
+        "chunk_code": "HK-031",
+        "section_title": "把劳动声放进前奏",
+        "keywords": "山歌 劳动 意象",
+        "content": "一名学生用指尖轻拍模拟采茶节奏，其余人先听一轮，再由旁白点出时间与地点。唱段开始即收起拍声，让听众能听清第一句，课后记录本班编的前奏。"
+      }
+    ]
+  }
+]
