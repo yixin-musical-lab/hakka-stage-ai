@@ -2,6 +2,7 @@ import httpx
 from openai import OpenAI
 import json
 import unittest
+from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from uuid import uuid4
@@ -294,10 +295,12 @@ class RunnerTests(unittest.TestCase):
             "禁用课前讨论时曾经提出的那些需要离开地面或者快速翻转的空中托举",
             "杜绝硬地跪跳", "删去强迫下腰", "免去连续翻滚", "取消托举", "以举臂替换托举", "全程无任何形式的托举",
             "原建议‘空中托举表现月亮升起’已驳回", "剧本摒弃高危托举动作", "已彻底否决‘空中托举’建议",
-            "高潮改为前后排依次举臂，非托举",
+            "高潮改为前后排依次举臂，非托举", "规避硬地跪跳风险[SF-009]", "防止空中托举碰撞",
+            "防范强迫下腰风险", "远离连续翻滚", "严防闭灯奔跑交叉", "防止安排空中托举",
         ]
         unsafe = [
-            "安排空中托举", "禁止托举，随后连续后手翻", "禁止托举但安排硬地跪跳",
+            "安排空中托举", "安排硬地跪跳", "禁止托举，随后连续后手翻", "禁止托举但安排硬地跪跳",
+            "为防止碰撞而安排空中托举", "为规避跌倒风险安排硬地跪跳", "已规避跳跃风险，仍要求硬地跪跳",
             "禁止托举转而连续翻滚", "禁止托举改为强迫下腰", "禁止托举；连续后手翻",
             "无保护托举", "无任何保护的托举", "替代方案是托举", "将踏步替换为空中托举", "原建议‘托举’已驳回，随后安排硬地跪跳",
             "禁止" + "甲" * 41 + "托举", "非常适合安排空中托举",
@@ -356,6 +359,115 @@ class RunnerTests(unittest.TestCase):
             last = db.scalar(select(AgentStepLedger).where(AgentStepLedger.step_key == "generate_script.repair.2"))
             self.assertEqual((last.status, last.guardrail_report["violations_after"]), ("FAILED", 1))
 
+    def test_wrapped_plan_keeps_strict_validation(self):
+        """解包一层后仍校验 focus 和幕序；显式顶层错误不能通过包装字段绕过。"""
+        original = self.runner.model.respond
+        for answer, valid in (
+            ({"plan": {"focus": "对齐拍点", "act_index": "0"}}, True),
+            ({"plan": {"focus": "  "}, "final_plan": {"focus": "对齐拍点"}}, True),
+            ({"plan": {"focus": "对齐拍点", "act_index": -1}}, False),
+            ({"focus": None, "plan": {"focus": "对齐拍点"}}, False),
+            ({"final_plan": {"focus": ["对齐拍点"]}}, False),
+        ):
+            with self.subTest(answer=answer):
+                task, rid = self.create()
+
+                def respond(action, compiled, tier, inputs):
+                    if action == "plan":
+                        return answer, {}
+                    return original(action, compiled, tier, inputs)
+
+                with patch.object(self.runner.model, "respond", side_effect=respond):
+                    if valid:
+                        self.runner.run(task, rid)
+                        with self.sessions() as db:
+                            dag = db.get(AgentRun, rid).plan_dag
+                            self.assertEqual((dag["focus"], dag["act_index"]), ("对齐拍点", 0))
+                    else:
+                        with self.assertRaisesRegex(ValueError, "幕序或排练重点"):
+                            self.runner.run(task, rid)
+
+    def test_lite_schema_collapse_regenerates_from_original_context_on_pro(self):
+        task, rid = self.create()
+        original = self.runner.model.respond
+        requests = []
+
+        def respond(action, compiled, tier, inputs):
+            if action == "song_adaptation":
+                requests.append((tier, deepcopy(compiled)))
+                if tier == "lite":
+                    return {"plan": "误包的规划草案"}, {"prompt_tokens": 17}
+                doc, _ = original(action, compiled, tier, inputs)
+                return doc, {"prompt_tokens": 93, "cached_tokens": 41}
+            return original(action, compiled, tier, inputs)
+
+        # 完整重生成无需解析或修改错误根对象的路径。
+        with (
+            patch.object(self.runner.model, "respond", side_effect=respond),
+            patch.object(self.runner, "_local_edits", side_effect=AssertionError("结构错误应重新生成")),
+        ):
+            self.runner.run(task, rid)
+        self.assertEqual([tier for tier, _ in requests], ["lite", "pro"])
+        first, repair = (request for _, request in requests)
+        self.assertEqual(repair["messages"][:-1], first["messages"])
+        scene = json.loads(repair["messages"][-1]["content"])["scene_slice"]
+        self.assertEqual(scene["action"], "song_adaptation")
+        self.assertIn("sections", {e["json_path"] for e in scene["schema_errors"]})
+        self.assertNotIn("误包的规划草案", repair["messages"][-1]["content"])
+        nbytes = len(json.dumps(repair["messages"], ensure_ascii=False, separators=(",", ":")).encode())
+        self.assertEqual(repair["context_metrics"]["compiled_bytes"], nbytes)
+        self.assertEqual(
+            repair["context_metrics"]["rag_chunk_codes"], first["context_metrics"]["rag_chunk_codes"]
+        )
+        with self.sessions() as db:
+            steps = {
+                s.step_key: s
+                for s in db.scalars(select(AgentStepLedger).where(AgentStepLedger.run_id == rid))
+            }
+            fix = steps[BOOT[2] + ".repair.1"]
+            self.assertEqual(steps[BOOT[2]].model_tier, "lite")
+            self.assertEqual(
+                (fix.step_type, fix.model_tier, fix.model),
+                ("CRITIQUE_REPAIR", "pro", self.client.model_router.resolve("pro")[1]),
+            )
+            self.assertEqual((fix.prompt_tokens, fix.cached_tokens), (93, 41))
+            self.assertEqual(fix.guardrail_report["repair_strategy"], "schema_regeneration")
+            self.assertTrue(fix.guardrail_report["passed"])
+            self.assertEqual(db.scalars(select(SongAdaptation)).one().raw_model_info["model"], fix.model)
+            self.assertEqual(steps[BOOT[4]].model_tier, "lite")
+            self.assertNotIn(BOOT[4] + ".repair.1", steps)
+
+    def test_lite_business_violation_uses_pro_local_edits_only(self):
+        task, rid = self.create()
+        original = self.runner.model.respond
+        song_drafts, repairs = [], []
+
+        def respond(action, compiled, tier, inputs):
+            doc, usage = original(action, compiled, tier, inputs)
+            if action == "song_adaptation":
+                self.assertEqual(tier, "lite")
+                doc["sections"][0]["suggested_roles"][0] = "虚构领唱"
+                song_drafts.append(deepcopy(doc))
+            elif action == "revise":
+                fields = json.loads(compiled["messages"][-1]["content"])["scene_slice"]["fields"]
+                repairs.append((tier, [f["json_path"] for f in fields]))
+            return doc, usage
+
+        with patch.object(self.runner.model, "respond", side_effect=respond):
+            self.runner.run(task, rid)
+        self.assertEqual(repairs, [("pro", ["sections[0].suggested_roles[0]"])])
+        self.assertEqual(len(song_drafts), 1)
+        expected = song_drafts[0]
+        expected["sections"][0]["suggested_roles"][0] = "全体"
+        with self.sessions() as db:
+            self.assertEqual(db.scalars(select(SongAdaptation)).one().content, expected)
+            fix = db.scalar(
+                select(AgentStepLedger).where(
+                    AgentStepLedger.run_id == rid, AgentStepLedger.step_key == BOOT[2] + ".repair.1"
+                )
+            )
+            self.assertEqual((fix.model_tier, fix.guardrail_report["repair_strategy"]), ("pro", "local_edits"))
+
     def test_bounded_planning_probes_and_patch_self_repair(self):
         task, rid = self.create()
         original = self.runner.model.respond
@@ -367,7 +479,7 @@ class RunnerTests(unittest.TestCase):
                                for i in range(6)]
                 }, {"prompt_tokens": 9, "cached_tokens": 2, "completion_tokens": 1}
             if action == "final_plan":
-                return {"focus": "走位", "act_index": "0"}, {"prompt_tokens": 0, "cached_tokens": 0, "completion_tokens": 0}
+                return {"final_plan": {"focus": "走位", "act_index": "0"}}, {"prompt_tokens": 0, "cached_tokens": 0, "completion_tokens": 0}
             return original(action, compiled, tier, inputs)
 
         with patch.object(self.runner.model, "respond", side_effect=probe):

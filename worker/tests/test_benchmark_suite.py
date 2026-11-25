@@ -162,7 +162,7 @@ runpy.run_module('evals.run_benchmark', run_name='__main__')"""
             result = live.run_agent(sessions, ids, client, case)
         self.assertFalse(result["final_pass"])
         self.assertEqual(result["error_type"], "ValueError")
-        self.assertIn("两轮局部修复", result["error_detail"])
+        self.assertIn("两轮修复后仍有违规", result["error_detail"])
         self.assertEqual(result["failed_steps"], ["generate_script.repair.2"])
         for step in ("generate_script.verify", "generate_script.repair.1", "generate_script.repair.2"):
             self.assertFalse(result["reports"][step]["passed"])

@@ -61,6 +61,27 @@ edit.value 必须严格符合该字段在正式 Schema 中的原类型。directo
 )
 
 
+def _regeneration_context(compiled, action, schema_errors):
+    """在实际送达的上下文末尾追加纠错摘要，完整复用同一份静态前缀、实体契约、场景与召回证据。"""
+    followup = {
+        "scene_slice": {
+            "action": action,
+            "instruction": "上次输出不符合本产物 Schema。请依据前文场景和证据从头生成完整根对象，勿返回计划、包装层或 edits。",
+            "schema_errors": [
+                {"json_path": v["json_path"], "expected": v["expected"]} for v in schema_errors
+            ],
+        }
+    }
+    message = {"role": "user", "content": json.dumps(followup, ensure_ascii=False, separators=(",", ":"))}
+    # 与 ContextCompiler 使用相同的紧凑 UTF-8 计量口径；对照输入也须包含本轮新增指令。
+    extra_bytes = 1 + len(json.dumps(message, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+    metrics = compiled["context_metrics"].copy()
+    metrics["raw_bytes"] += extra_bytes
+    metrics["compiled_bytes"] += extra_bytes
+    metrics["compression_ratio"] = 1 - metrics["compiled_bytes"] / metrics["raw_bytes"]
+    return {"messages": [*compiled["messages"], message], "context_metrics": metrics}
+
+
 def _effective(record):
     return record.edited_content or record.content or {}
 
@@ -256,6 +277,13 @@ class DirectorAgentRunner:
             compiled = self._compile("final_plan", scene, registry, prefs, issues, hits)
             answer, final_usage = self.model.respond("final_plan", compiled, "lite", {"focus": focus})
             usage = {k: usage[k] + final_usage[k] for k in usage}
+        # 只兼容一层常见的规划包装。显式给出的顶层 focus 即使有误也交由下方严格校验。
+        if "focus" not in answer:
+            for name in ("plan", "final_plan"):
+                nested = answer.get(name)
+                if isinstance(nested, dict) and isinstance(nested.get("focus"), str) and nested["focus"].strip():
+                    answer = nested
+                    break
         act = answer.get("act_index", 0)
         # 模型有时把零基幕序序列化为数字字符串；仍拒绝布尔、负数、小数和越界幕序。
         if act is None:
@@ -355,48 +383,63 @@ class DirectorAgentRunner:
             save_if_valid,
             digest=draft,
         )
+        repair_tier = "pro"
+
+        def local_revision(candidate, violations):
+            # 业务违规和暂存提案只交付白名单路径与当前值。升档不改变可写范围。
+            fields = []
+            for v in violations:
+                path = v["json_path"]
+                if not path:
+                    raise ValueError("模型输出缺少可局部修复的路径")
+                try:
+                    current = resolve_json_path(candidate, path)
+                except PatchPathError:
+                    current = None
+                fields.append({**v, "value": current})
+            repair = ContextCompiler.compile_messages(
+                static_system_prompt=SYSTEM,
+                tool_schemas=ToolRegistry.schemas(),
+                entity_registry={},
+                scene_slice={"action": "revise", "fields": fields},
+                max_dynamic_chars=16000,
+            )
+            answer, usage = self.model.respond("revise", repair, repair_tier, {"fields": fields})
+            return self._local_edits(candidate, fields, answer), usage, repair
+
         for turn in (1, 2):
             if out["report"]["passed"]:
                 break
             candidate, violations = out["candidate"], out["report"]["violations"]
 
             def revise():
-                # 修复接口只接收违规条目及相应局部值；禁止模型借机改写未报错的路径。
-                fields = []
-                for v in violations:
-                    path = v["json_path"]
-                    if not path:
-                        raise ValueError("模型输出缺少可局部修复的路径")
-                    try:
-                        current = resolve_json_path(candidate, path)
-                    except PatchPathError:
-                        current = None
-                    fields.append({**v, "value": current})
-                repair = ContextCompiler.compile_messages(
-                    static_system_prompt=SYSTEM,
-                    tool_schemas=ToolRegistry.schemas(),
-                    entity_registry={},
-                    scene_slice={"action": "revise", "fields": fields},
-                    max_dynamic_chars=16000,
-                )
-                answer, usage = self.model.respond("revise", repair, tier, {"fields": fields})
-                revised = self._local_edits(candidate, fields, answer)
+                schema_errors = [v for v in violations if v["code"] == "INVALID_SCHEMA"]
+                if action != "patches" and schema_errors:
+                    # 错误根对象可能连目标字段都不存在。使用原任务重新生成，再走完整业务复检。
+                    repair = _regeneration_context(compiled, action, schema_errors)
+                    revised, usage = self.model.respond(action, repair, repair_tier, inputs)
+                    strategy = "schema_regeneration"
+                else:
+                    revised, usage, repair = local_revision(candidate, violations)
+                    strategy = "local_edits"
                 result = checked(revised)
                 result.usage, result.context_metrics = usage, repair["context_metrics"]
                 result.guardrail_report.update(
                     round=turn,
+                    repair_tier=repair_tier,
+                    repair_strategy=strategy,
                     violations_before=len(violations),
                     violations_after=len(result.guardrail_report["violations"]),
                 )
                 if turn == 2 and not result.guardrail_report["passed"]:
-                    result.failure = "两轮局部修复后仍有违规，未写入业务产物"
+                    result.failure = "两轮修复后仍有违规，未写入业务产物"
                 return result
 
             out = self._step(
                 f"{key}.repair.{turn}",
                 index + 1 + turn,
                 "CRITIQUE_REPAIR",
-                tier,
+                repair_tier,
                 revise,
                 save_if_valid,
                 digest={"violations": violations},
@@ -494,7 +537,8 @@ class DirectorAgentRunner:
                     **{k: goal[k] for k in ("observation_notes", "rehearsal_content", "next_goal", "strengths")},
                 )
         row.content, row.title, row.status = doc, doc["title"], "generated"
-        provider, model = self.model.router.resolve(self.tiers[kind])
+        # 产物标记最终通过复检的版本所用模型；原首稿档位另留存在生成步骤账本中。
+        provider, model = self.model.router.resolve(result.guardrail_report.get("repair_tier", self.tiers[kind]))
         row.raw_model_info = {
             "provider": provider,
             "model": model,
