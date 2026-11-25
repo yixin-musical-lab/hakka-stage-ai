@@ -19,6 +19,7 @@ deepseek-apikey.txt
 # Docker / runtime data
 *.log
 outputs/
+/evals/reports/
 backend/uploads/
 uploads/
 

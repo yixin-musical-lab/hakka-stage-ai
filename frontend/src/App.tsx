@@ -9,6 +9,9 @@ import { ClassInteractionDetailPage } from "./pages/ClassInteractionDetailPage";
 import { ClassInteractionGeneratePage } from "./pages/ClassInteractionGeneratePage";
 import { ClassInteractionListPage } from "./pages/ClassInteractionListPage";
 import { HealthPage } from "./pages/HealthPage";
+import { DirectorAgentPage } from "./pages/DirectorAgentPage";
+import { DirectorAgentRunDetailPage } from "./pages/DirectorAgentRunDetailPage";
+import { HarnessOverviewPage } from "./pages/HarnessOverviewPage";
 import { HomePage } from "./pages/HomePage";
 import { LessonPlanDetailPage } from "./pages/LessonPlanDetailPage";
 import { LessonPlanGeneratePage } from "./pages/LessonPlanGeneratePage";
@@ -102,6 +105,9 @@ function AppRoutes() {
           <Route path="/practice-submissions/new" element={<PracticeSubmissionCreatePage />} />
           <Route path="/practice-submissions" element={<PracticeSubmissionListPage />} />
           <Route path="/practice-submissions/:submissionId" element={<PracticeSubmissionDetailPage />} />
+          <Route path="/director-agent" element={<DirectorAgentPage />} />
+          <Route path="/director-agent/runs/:runId" element={<DirectorAgentRunDetailPage />} />
+          <Route path="/harness" element={<HarnessOverviewPage />} />
           <Route path="/health" element={<HealthPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

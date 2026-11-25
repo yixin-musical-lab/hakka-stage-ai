@@ -400,6 +400,15 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual(result["calls"][0]["json_path"], "director_notes")
                 self.assertEqual(usage["cached_tokens"], 4)
 
+    def test_fenced_empty_native_proposal_list(self):
+        """供应商未调用工具时，兼容用 Markdown 包裹的显式空清单。"""
+        client = LLMClient(WorkerSettings(llm_mock_mode=False))
+        message = SimpleNamespace(content='```json\n{"calls": []}\n```', tool_calls=[])
+        response = SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason="stop")], usage=None)
+        with patch.object(client, "_chat_completion", return_value=response):
+            result, _ = DirectorModel(client).respond("patches", {"messages": []}, "pro", {})
+        self.assertEqual(result, {"calls": []})
+
     def test_native_model_sends_compiled_messages_and_only_staging_tool(self):
         client = LLMClient(WorkerSettings(llm_mock_mode=False))
         model = DirectorModel(client)

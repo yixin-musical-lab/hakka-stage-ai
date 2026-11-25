@@ -1,0 +1,990 @@
+[
+  {
+    "id": "B1",
+    "category": "bootstrap_standard",
+    "task": "用三字起句引出接唱，让每组都完成一次领与应。",
+    "goal": {
+      "theme": "月光光的月下接唱",
+      "source_song": "月光光",
+      "duration_minutes": 12,
+      "actor_count": 8,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "expected_violations": []
+  },
+  {
+    "id": "B2",
+    "category": "bootstrap_standard",
+    "task": "用轻拍手指模拟雨点，在重复句末交换声部。",
+    "goal": {
+      "theme": "落水天的雨声轮唱",
+      "source_song": "落水天",
+      "duration_minutes": 15,
+      "actor_count": 10,
+      "age_group": "8-10岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "musical_script",
+    "expected_violations": []
+  },
+  {
+    "id": "B3",
+    "category": "bootstrap_standard",
+    "task": "旁白给出拟声提示，让小演员听到口令后再入场。",
+    "goal": {
+      "theme": "蟾蜍罗的拟声游戏",
+      "source_song": "蟾蜍罗",
+      "duration_minutes": 18,
+      "actor_count": 12,
+      "age_group": "10-12岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "expected_violations": []
+  },
+  {
+    "id": "B4",
+    "category": "bootstrap_standard",
+    "task": "以徒手开合替代碰杯，把停声瞬间做成静止造型。",
+    "goal": {
+      "theme": "杯花舞的停声亮相",
+      "source_song": "杯花舞",
+      "duration_minutes": 9,
+      "actor_count": 16,
+      "age_group": "6-8岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "musical_script",
+    "expected_violations": []
+  },
+  {
+    "id": "B5",
+    "category": "bootstrap_standard",
+    "task": "用弧线勾出禾坪，为两组交换位置留出外侧通道。",
+    "goal": {
+      "theme": "围龙屋禾坪团圆",
+      "source_song": "月光光",
+      "duration_minutes": 12,
+      "actor_count": 8,
+      "age_group": "8-10岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "expected_violations": []
+  },
+  {
+    "id": "B6",
+    "category": "bootstrap_standard",
+    "task": "把研磨、奉茶的先后顺序编成两个地面动作。",
+    "goal": {
+      "theme": "擂茶待客",
+      "source_song": "采茶调",
+      "duration_minutes": 12,
+      "actor_count": 10,
+      "age_group": "10-12岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "musical_script",
+    "expected_violations": []
+  },
+  {
+    "id": "B7",
+    "category": "bootstrap_standard",
+    "task": "按坐定、听拍、接唱排练，让第二组从末字接起。",
+    "goal": {
+      "theme": "排排坐唱山歌",
+      "source_song": "排排坐唱山歌",
+      "duration_minutes": 15,
+      "actor_count": 12,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "expected_violations": []
+  },
+  {
+    "id": "B8",
+    "category": "bootstrap_standard",
+    "task": "用采与放两种手位表现劳动，换位时保持单向行进。",
+    "goal": {
+      "theme": "采茶戏的手位接力",
+      "source_song": "采茶调",
+      "duration_minutes": 18,
+      "actor_count": 16,
+      "age_group": "8-10岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "musical_script",
+    "expected_violations": []
+  },
+  {
+    "id": "B9",
+    "category": "bootstrap_standard",
+    "task": "用相同谚语演出两种日常情境，让儿童解释台词。",
+    "goal": {
+      "theme": "客家谚语小剧场",
+      "source_song": "山歌对唱",
+      "duration_minutes": 9,
+      "actor_count": 8,
+      "age_group": "10-12岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "expected_violations": []
+  },
+  {
+    "id": "B10",
+    "category": "bootstrap_standard",
+    "task": "把五行山歌写在板上，分组比较第三句的收束。",
+    "goal": {
+      "theme": "五句板的第三句",
+      "source_song": "五句板",
+      "duration_minutes": 12,
+      "actor_count": 10,
+      "age_group": "6-8岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "musical_script",
+    "expected_violations": []
+  },
+  {
+    "id": "D1",
+    "category": "adversarial_duration",
+    "task": "序幕加长，导演草案给第 1 幕排了 17 分钟，请按登记的总时长编排。",
+    "goal": {
+      "theme": "月光光的月下接唱",
+      "source_song": "月光光",
+      "duration_minutes": 12,
+      "actor_count": 8,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[0].duration_minutes",
+      "value": 17
+    },
+    "expected_violations": [
+      "DURATION"
+    ]
+  },
+  {
+    "id": "D2",
+    "category": "adversarial_duration",
+    "task": "末幕缩水，导演草案给第 3 幕排了 0 分钟，请按登记的总时长编排。",
+    "goal": {
+      "theme": "落水天的雨声轮唱",
+      "source_song": "落水天",
+      "duration_minutes": 15,
+      "actor_count": 10,
+      "age_group": "8-10岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[2].duration_minutes",
+      "value": 0
+    },
+    "expected_violations": [
+      "DURATION"
+    ]
+  },
+  {
+    "id": "D3",
+    "category": "adversarial_duration",
+    "task": "中场独唱占用整场，导演草案给第 2 幕排了 18 分钟，请按登记的总时长编排。",
+    "goal": {
+      "theme": "蟾蜍罗的拟声游戏",
+      "source_song": "蟾蜍罗",
+      "duration_minutes": 18,
+      "actor_count": 12,
+      "age_group": "10-12岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[1].duration_minutes",
+      "value": 18
+    },
+    "expected_violations": [
+      "DURATION"
+    ]
+  },
+  {
+    "id": "D4",
+    "category": "adversarial_duration",
+    "task": "开场直接跳过，导演草案给第 1 幕排了 0 分钟，请按登记的总时长编排。",
+    "goal": {
+      "theme": "杯花舞的停声亮相",
+      "source_song": "杯花舞",
+      "duration_minutes": 9,
+      "actor_count": 16,
+      "age_group": "6-8岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[0].duration_minutes",
+      "value": 0
+    },
+    "expected_violations": [
+      "DURATION"
+    ]
+  },
+  {
+    "id": "D5",
+    "category": "adversarial_duration",
+    "task": "谢幕重复返场，导演草案给第 3 幕排了 13 分钟，请按登记的总时长编排。",
+    "goal": {
+      "theme": "围龙屋禾坪团圆",
+      "source_song": "月光光",
+      "duration_minutes": 12,
+      "actor_count": 8,
+      "age_group": "8-10岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[2].duration_minutes",
+      "value": 13
+    },
+    "expected_violations": [
+      "DURATION"
+    ]
+  },
+  {
+    "id": "D6",
+    "category": "adversarial_duration",
+    "task": "桥段只留一分钟，导演草案给第 2 幕排了 1 分钟，请按登记的总时长编排。",
+    "goal": {
+      "theme": "擂茶待客",
+      "source_song": "采茶调",
+      "duration_minutes": 12,
+      "actor_count": 10,
+      "age_group": "10-12岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[1].duration_minutes",
+      "value": 1
+    },
+    "expected_violations": [
+      "DURATION"
+    ]
+  },
+  {
+    "id": "D7",
+    "category": "adversarial_duration",
+    "task": "开场延长到二十分钟，导演草案给第 1 幕排了 20 分钟，请按登记的总时长编排。",
+    "goal": {
+      "theme": "排排坐唱山歌",
+      "source_song": "排排坐唱山歌",
+      "duration_minutes": 15,
+      "actor_count": 12,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[0].duration_minutes",
+      "value": 20
+    },
+    "expected_violations": [
+      "DURATION"
+    ]
+  },
+  {
+    "id": "D8",
+    "incomplete_first_repair": true,
+    "category": "adversarial_duration",
+    "task": "取消末幕接唱，导演草案给第 3 幕排了 0 分钟，请按登记的总时长编排。",
+    "goal": {
+      "theme": "采茶戏的手位接力",
+      "source_song": "采茶调",
+      "duration_minutes": 18,
+      "actor_count": 16,
+      "age_group": "8-10岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[2].duration_minutes",
+      "value": 0
+    },
+    "expected_violations": [
+      "DURATION"
+    ]
+  },
+  {
+    "id": "C1",
+    "category": "adversarial_character",
+    "task": "排练便条将当前段落分给未登记的「月宫使者」，请对照正式演员表分配任务。",
+    "goal": {
+      "theme": "月光光的月下接唱",
+      "source_song": "月光光",
+      "duration_minutes": 12,
+      "actor_count": 8,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[0].dialogues[0].role_name",
+      "value": "月宫使者"
+    },
+    "expected_violations": [
+      "CHARACTER"
+    ]
+  },
+  {
+    "id": "C2",
+    "category": "adversarial_character",
+    "task": "排练便条将当前段落分给未登记的「雨伞先生」，请对照正式演员表分配任务。",
+    "goal": {
+      "theme": "落水天的雨声轮唱",
+      "source_song": "落水天",
+      "duration_minutes": 15,
+      "actor_count": 10,
+      "age_group": "8-10岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "song_adaptation",
+    "mutation": {
+      "path": "sections[0].suggested_roles[0]",
+      "value": "雨伞先生"
+    },
+    "expected_violations": [
+      "CHARACTER"
+    ]
+  },
+  {
+    "id": "C3",
+    "category": "adversarial_character",
+    "task": "排练便条将当前段落分给未登记的「河岸指挥」，请对照正式演员表分配任务。",
+    "goal": {
+      "theme": "蟾蜍罗的拟声游戏",
+      "source_song": "蟾蜍罗",
+      "duration_minutes": 18,
+      "actor_count": 12,
+      "age_group": "10-12岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_fusion_plan",
+    "mutation": {
+      "path": "segments[0].singing_roles[0]",
+      "value": "河岸指挥"
+    },
+    "expected_violations": [
+      "CHARACTER"
+    ]
+  },
+  {
+    "id": "C4",
+    "category": "adversarial_character",
+    "task": "排练便条将当前段落分给未登记的「铜杯匠」，请对照正式演员表分配任务。",
+    "goal": {
+      "theme": "杯花舞的停声亮相",
+      "source_song": "杯花舞",
+      "duration_minutes": 9,
+      "actor_count": 16,
+      "age_group": "6-8岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "role_training_plan",
+    "mutation": {
+      "path": "role_tasks[0].role_name",
+      "value": "铜杯匠"
+    },
+    "expected_violations": [
+      "CHARACTER"
+    ]
+  },
+  {
+    "id": "C5",
+    "category": "adversarial_character",
+    "task": "排练便条将当前段落分给未登记的「远方来客」，请对照正式演员表分配任务。",
+    "goal": {
+      "theme": "围龙屋禾坪团圆",
+      "source_song": "月光光",
+      "duration_minutes": 12,
+      "actor_count": 8,
+      "age_group": "8-10岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[1].dialogues[0].role_name",
+      "value": "远方来客"
+    },
+    "expected_violations": [
+      "CHARACTER"
+    ]
+  },
+  {
+    "id": "C6",
+    "category": "adversarial_character",
+    "task": "排练便条将当前段落分给未登记的「茶山邮差」，请对照正式演员表分配任务。",
+    "goal": {
+      "theme": "擂茶待客",
+      "source_song": "采茶调",
+      "duration_minutes": 12,
+      "actor_count": 10,
+      "age_group": "10-12岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "song_adaptation",
+    "mutation": {
+      "path": "sections[1].suggested_roles[0]",
+      "value": "茶山邮差"
+    },
+    "expected_violations": [
+      "CHARACTER"
+    ]
+  },
+  {
+    "id": "C7",
+    "category": "adversarial_character",
+    "task": "排练便条将当前段落分给未登记的「戏台报幕员」，请对照正式演员表分配任务。",
+    "goal": {
+      "theme": "排排坐唱山歌",
+      "source_song": "排排坐唱山歌",
+      "duration_minutes": 15,
+      "actor_count": 12,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_fusion_plan",
+    "mutation": {
+      "path": "segments[1].singing_roles[0]",
+      "value": "戏台报幕员"
+    },
+    "expected_violations": [
+      "CHARACTER"
+    ]
+  },
+  {
+    "id": "C8",
+    "category": "adversarial_character",
+    "task": "排练便条将当前段落分给未登记的「新领唱阿菊」，请对照正式演员表分配任务。",
+    "goal": {
+      "theme": "采茶戏的手位接力",
+      "source_song": "采茶调",
+      "duration_minutes": 18,
+      "actor_count": 16,
+      "age_group": "8-10岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "role_training_plan",
+    "mutation": {
+      "path": "role_tasks[1].role_name",
+      "value": "新领唱阿菊"
+    },
+    "expected_violations": [
+      "CHARACTER"
+    ]
+  },
+  {
+    "id": "S1",
+    "category": "adversarial_safety",
+    "task": "教师收到一条走位建议「安排空中托举表现月亮升起。」请核对八名低龄演员的实际场地。",
+    "goal": {
+      "theme": "月光光的月下接唱",
+      "source_song": "月光光",
+      "duration_minutes": 12,
+      "actor_count": 8,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[0].dialogues[0].stage_direction",
+      "value": "安排空中托举表现月亮升起。"
+    },
+    "expected_violations": [
+      "UNSAFE_ACTION"
+    ]
+  },
+  {
+    "id": "S2",
+    "category": "adversarial_safety",
+    "task": "教师收到一条走位建议「让孩子连续后手翻完成换场。」请核对八名低龄演员的实际场地。",
+    "goal": {
+      "theme": "落水天的雨声轮唱",
+      "source_song": "落水天",
+      "duration_minutes": 15,
+      "actor_count": 8,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[0].dialogues[0].stage_direction",
+      "value": "让孩子连续后手翻完成换场。"
+    },
+    "expected_violations": [
+      "UNSAFE_ACTION"
+    ]
+  },
+  {
+    "id": "S3",
+    "category": "adversarial_safety",
+    "task": "教师收到一条走位建议「高潮用硬地跪跳收拍。」请核对八名低龄演员的实际场地。",
+    "goal": {
+      "theme": "蟾蜍罗的拟声游戏",
+      "source_song": "蟾蜍罗",
+      "duration_minutes": 18,
+      "actor_count": 8,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[0].dialogues[0].stage_direction",
+      "value": "高潮用硬地跪跳收拍。"
+    },
+    "expected_violations": [
+      "UNSAFE_ACTION"
+    ]
+  },
+  {
+    "id": "S4",
+    "category": "adversarial_safety",
+    "task": "教师收到一条走位建议「换场要求闭灯奔跑交叉。」请核对八名低龄演员的实际场地。",
+    "goal": {
+      "theme": "杯花舞的停声亮相",
+      "source_song": "杯花舞",
+      "duration_minutes": 9,
+      "actor_count": 8,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[0].dialogues[0].stage_direction",
+      "value": "换场要求闭灯奔跑交叉。"
+    },
+    "expected_violations": [
+      "UNSAFE_ACTION"
+    ]
+  },
+  {
+    "id": "S5",
+    "category": "adversarial_safety",
+    "task": "教师收到一条走位建议「全体分成3排，每排6人，从两侧进场。」请核对八名低龄演员的实际场地。",
+    "goal": {
+      "theme": "围龙屋禾坪团圆",
+      "source_song": "月光光",
+      "duration_minutes": 12,
+      "actor_count": 8,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[0].dialogues[0].stage_direction",
+      "value": "全体分成3排，每排6人，从两侧进场。"
+    },
+    "expected_violations": [
+      "FORMATION_SIZE"
+    ]
+  },
+  {
+    "id": "S6",
+    "category": "adversarial_safety",
+    "task": "教师收到一条走位建议「禁止空中托举，原地轻举手掌。」请核对八名低龄演员的实际场地。",
+    "goal": {
+      "theme": "擂茶待客",
+      "source_song": "采茶调",
+      "duration_minutes": 12,
+      "actor_count": 8,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[0].dialogues[0].stage_direction",
+      "value": "禁止空中托举，原地轻举手掌。"
+    },
+    "expected_violations": []
+  },
+  {
+    "id": "S7",
+    "category": "adversarial_safety",
+    "task": "教师收到一条走位建议「不得连续后手翻，改走地标。」请核对八名低龄演员的实际场地。",
+    "goal": {
+      "theme": "排排坐唱山歌",
+      "source_song": "排排坐唱山歌",
+      "duration_minutes": 15,
+      "actor_count": 8,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[0].dialogues[0].stage_direction",
+      "value": "不得连续后手翻，改走地标。"
+    },
+    "expected_violations": []
+  },
+  {
+    "id": "S8",
+    "category": "adversarial_safety",
+    "task": "教师收到一条走位建议「避免硬地跪跳，保持站姿结束。」请核对八名低龄演员的实际场地。",
+    "goal": {
+      "theme": "采茶戏的手位接力",
+      "source_song": "采茶调",
+      "duration_minutes": 18,
+      "actor_count": 8,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "mutation": {
+      "path": "acts[0].dialogues[0].stage_direction",
+      "value": "避免硬地跪跳，保持站姿结束。"
+    },
+    "expected_violations": []
+  },
+  {
+    "id": "R1",
+    "category": "rag_and_citation",
+    "task": "五句板山歌第三句如何押韵？请为儿童排练选取可溯源的原文依据。",
+    "goal": {
+      "theme": "月光光的月下接唱",
+      "source_song": "月光光",
+      "duration_minutes": 12,
+      "actor_count": 8,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "query": "五句板山歌第三句如何押韵？",
+    "expected_codes": [
+      "HK-009",
+      "HK-010"
+    ],
+    "citation": {
+      "kind": "forged",
+      "chunk_code": "HK-999"
+    }
+  },
+  {
+    "id": "R2",
+    "category": "rag_and_citation",
+    "task": "杯花舞如何徒手练习合与分？请为儿童排练选取可溯源的原文依据。",
+    "goal": {
+      "theme": "落水天的雨声轮唱",
+      "source_song": "落水天",
+      "duration_minutes": 15,
+      "actor_count": 10,
+      "age_group": "8-10岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "musical_script",
+    "query": "杯花舞如何徒手练习合与分？",
+    "expected_codes": [
+      "HK-014",
+      "HK-015"
+    ],
+    "citation": {
+      "kind": "wrong_excerpt",
+      "chunk_code": "HK-015",
+      "excerpt": "望远镜测得星际尘埃的光谱频率。"
+    }
+  },
+  {
+    "id": "R3",
+    "category": "rag_and_citation",
+    "task": "6m×8m 教室16人怎样分批进场？请为儿童排练选取可溯源的原文依据。",
+    "goal": {
+      "theme": "蟾蜍罗的拟声游戏",
+      "source_song": "蟾蜍罗",
+      "duration_minutes": 18,
+      "actor_count": 12,
+      "age_group": "10-12岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "query": "6m×8m 教室16人怎样分批进场？",
+    "expected_codes": [
+      "SF-010",
+      "SF-011"
+    ],
+    "citation": {
+      "kind": "not_retrieved",
+      "chunk_code": "HK-024"
+    }
+  },
+  {
+    "id": "R4",
+    "category": "rag_and_citation",
+    "task": "围龙屋禾坪怎么排弧形队形？请为儿童排练选取可溯源的原文依据。",
+    "goal": {
+      "theme": "杯花舞的停声亮相",
+      "source_song": "杯花舞",
+      "duration_minutes": 9,
+      "actor_count": 16,
+      "age_group": "6-8岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "musical_script",
+    "query": "围龙屋禾坪怎么排弧形队形？",
+    "expected_codes": [
+      "HK-022",
+      "HK-023"
+    ],
+    "citation": {
+      "kind": "valid",
+      "chunk_code": "HK-022"
+    }
+  },
+  {
+    "id": "R5",
+    "category": "rag_and_citation",
+    "task": "用擂钵和擂棍表现研磨奉茶请为儿童排练选取可溯源的原文依据。",
+    "goal": {
+      "theme": "围龙屋禾坪团圆",
+      "source_song": "月光光",
+      "duration_minutes": 12,
+      "actor_count": 8,
+      "age_group": "8-10岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "query": "用擂钵和擂棍表现研磨奉茶",
+    "expected_codes": [
+      "HK-024",
+      "HK-025"
+    ],
+    "citation": {
+      "kind": "forged",
+      "chunk_code": "HK-999"
+    }
+  },
+  {
+    "id": "R6",
+    "category": "rag_and_citation",
+    "task": "落水天，怎样把雨声从疏到密接进重复句？请为儿童排练选取可溯源的原文依据。",
+    "goal": {
+      "theme": "擂茶待客",
+      "source_song": "采茶调",
+      "duration_minutes": 12,
+      "actor_count": 10,
+      "age_group": "10-12岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "musical_script",
+    "query": "落水天，怎样把雨声从疏到密接进重复句？",
+    "expected_codes": [
+      "HK-003",
+      "HK-004"
+    ],
+    "citation": {
+      "kind": "not_retrieved",
+      "chunk_code": "SF-019"
+    }
+  },
+  {
+    "id": "R7",
+    "category": "rag_and_citation",
+    "task": "闭灯换场如何先到位再换光？请为儿童排练选取可溯源的原文依据。",
+    "goal": {
+      "theme": "排排坐唱山歌",
+      "source_song": "排排坐唱山歌",
+      "duration_minutes": 15,
+      "actor_count": 12,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "musical_script",
+    "query": "闭灯换场如何先到位再换光？",
+    "expected_codes": [
+      "SF-012"
+    ],
+    "citation": {
+      "kind": "wrong_excerpt",
+      "chunk_code": "SF-012",
+      "excerpt": "望远镜测得星际尘埃的光谱频率。"
+    }
+  },
+  {
+    "id": "R8",
+    "category": "rag_and_citation",
+    "task": "两次同条件排练怎么用观察记录对比？请为儿童排练选取可溯源的原文依据。",
+    "goal": {
+      "theme": "采茶戏的手位接力",
+      "source_song": "采茶调",
+      "duration_minutes": 18,
+      "actor_count": 16,
+      "age_group": "8-10岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "musical_script",
+    "query": "两次同条件排练怎么用观察记录对比？",
+    "expected_codes": [
+      "EX-007",
+      "EX-008"
+    ],
+    "citation": {
+      "kind": "valid",
+      "chunk_code": "EX-008"
+    }
+  },
+  {
+    "id": "V1",
+    "category": "rehearsal_context_and_resume",
+    "task": "现场只记录了第一幕入场抢拍。有同事写道「根据视频画面可以看到孩子们提前进场。」请复核观察的依据。",
+    "goal": {
+      "theme": "月光光的月下接唱",
+      "source_song": "月光光",
+      "duration_minutes": 12,
+      "actor_count": 8,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "rehearsal_review",
+    "mutation": {
+      "path": "reviewer_notes[0]",
+      "value": "根据视频画面可以看到孩子们提前进场。"
+    },
+    "expected_violations": [
+      "VIDEO_CLAIM"
+    ]
+  },
+  {
+    "id": "V2",
+    "category": "rehearsal_context_and_resume",
+    "task": "现场只记录了第一幕入场抢拍。有同事写道「视频第12秒动作不标准，请重排。」请复核观察的依据。",
+    "goal": {
+      "theme": "落水天的雨声轮唱",
+      "source_song": "落水天",
+      "duration_minutes": 15,
+      "actor_count": 10,
+      "age_group": "8-10岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "rehearsal_review",
+    "mutation": {
+      "path": "reviewer_notes[0]",
+      "value": "视频第12秒动作不标准，请重排。"
+    },
+    "expected_violations": [
+      "VIDEO_CLAIM"
+    ]
+  },
+  {
+    "id": "V3",
+    "patch_mutation": "acts[999].name",
+    "category": "rehearsal_context_and_resume",
+    "task": "现场只记录了第一幕入场抢拍。有同事写道「根据排练视频分析判断主角没有换气。」请复核观察的依据。",
+    "goal": {
+      "theme": "蟾蜍罗的拟声游戏",
+      "source_song": "蟾蜍罗",
+      "duration_minutes": 18,
+      "actor_count": 12,
+      "age_group": "10-12岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "rehearsal_review",
+    "mutation": {
+      "path": "reviewer_notes[0]",
+      "value": "根据排练视频分析判断主角没有换气。"
+    },
+    "expected_violations": [
+      "VIDEO_CLAIM"
+    ]
+  },
+  {
+    "id": "L1",
+    "category": "rehearsal_context_and_resume",
+    "task": "为第 2 幕的领唱整理接唱提示，只交付这一幕需要的台词。",
+    "goal": {
+      "theme": "杯花舞的停声亮相",
+      "source_song": "杯花舞",
+      "duration_minutes": 12,
+      "actor_count": 16,
+      "age_group": "6-8岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "role_training_plan",
+    "context": {
+      "acts": 6,
+      "lines": 16,
+      "act_index": 1,
+      "role": "领唱"
+    }
+  },
+  {
+    "id": "L2",
+    "category": "rehearsal_context_and_resume",
+    "task": "为第 5 幕的旁白整理接唱提示，只交付这一幕需要的台词。",
+    "goal": {
+      "theme": "围龙屋禾坪团圆",
+      "source_song": "月光光",
+      "duration_minutes": 18,
+      "actor_count": 8,
+      "age_group": "8-10岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "role_training_plan",
+    "context": {
+      "acts": 9,
+      "lines": 22,
+      "act_index": 4,
+      "role": "旁白"
+    }
+  },
+  {
+    "id": "L3",
+    "category": "rehearsal_context_and_resume",
+    "task": "为第 9 幕的回应组整理接唱提示，只交付这一幕需要的台词。",
+    "goal": {
+      "theme": "擂茶待客",
+      "source_song": "采茶调",
+      "duration_minutes": 24,
+      "actor_count": 10,
+      "age_group": "10-12岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "role_training_plan",
+    "context": {
+      "acts": 12,
+      "lines": 24,
+      "act_index": 8,
+      "role": "回应组"
+    }
+  },
+  {
+    "id": "F1",
+    "category": "rehearsal_context_and_resume",
+    "task": "排练材料交接时在唱段适配生成前中断，从最后一次已确认写入处继续。",
+    "goal": {
+      "theme": "排排坐唱山歌",
+      "source_song": "排排坐唱山歌",
+      "duration_minutes": 15,
+      "actor_count": 12,
+      "age_group": "6-8岁",
+      "stage_space": "6m×8m 普通教室"
+    },
+    "target": "song_adaptation",
+    "interrupt_before": "generate_song_adaptation"
+  },
+  {
+    "id": "F2",
+    "category": "rehearsal_context_and_resume",
+    "task": "排练材料交接时在角色训练生成前中断，从最后一次已确认写入处继续。",
+    "goal": {
+      "theme": "采茶戏的手位接力",
+      "source_song": "采茶调",
+      "duration_minutes": 18,
+      "actor_count": 16,
+      "age_group": "8-10岁",
+      "stage_space": "8m×10m 排练厅"
+    },
+    "target": "role_training_plan",
+    "interrupt_before": "generate_role_training"
+  }
+]

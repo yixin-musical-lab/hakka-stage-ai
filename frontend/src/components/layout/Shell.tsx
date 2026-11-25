@@ -46,6 +46,8 @@ const navigationGroups: NavigationGroup[] = [
     label: "工作总览",
     items: [
       { label: "项目工作台", description: "查看阶段、资产与最近工作", to: "/", icon: Home },
+      { label: "总编导工作台", description: "联创剧目、诊断与审阅提案", to: "/director-agent", icon: Clapperboard },
+      { label: "质量与记忆看板", description: "初稿保留率、成本与排练账本", to: "/harness", icon: Activity },
         { label: "媒体创作工作台", description: "克隆音频与图生图", to: "/media-studio", icon: Sparkles },
     ],
   },
@@ -82,6 +84,8 @@ const createItems = [
 
 const classicNavigationItems = [
   { label: "首页", to: "/", end: true },
+  { label: "总编导", to: "/director-agent" },
+  { label: "质量与记忆", to: "/harness" },
     { label: "媒体工作台", to: "/media-studio" },
   { label: "教案生成", to: "/lesson-plans/generate" },
   { label: "课堂互动", to: "/interactions" },
@@ -97,6 +101,9 @@ const classicNavigationItems = [
 
 function getPageContext(pathname: string) {
   if (pathname === "/") return { eyebrow: "工作空间", title: "项目工作台" };
+  if (pathname.startsWith("/director-agent/runs/")) return { eyebrow: "总编导", title: "运行轨迹与提案" };
+  if (pathname === "/director-agent") return { eyebrow: "创编排演", title: "总编导工作台" };
+  if (pathname === "/harness") return { eyebrow: "工作空间", title: "质量与记忆看板" };
   if (pathname.startsWith("/media-studio")) return { eyebrow: "AI 媒体", title: "媒体创作工作台" };
   if (pathname.startsWith("/lesson-plans")) return { eyebrow: "教学闭环", title: "教案" };
   if (pathname.startsWith("/interactions")) return { eyebrow: "教学闭环", title: "课堂互动" };

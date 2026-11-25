@@ -1,4 +1,21 @@
 import { apiBaseUrl } from "./config";
+import type {
+  Age,
+  ConflictInfo,
+  Corpus,
+  DirectorRun,
+  HarnessOverview,
+  KnowledgeHit,
+  Mode,
+  Preference,
+  Proposal,
+  RehearsalLedger,
+  RunDetail,
+  RunRequest,
+  RunStatus,
+  Scope,
+  SeedResult,
+} from "../types/director";
 // 模块内统一把现有 fetch 指向鉴权封装，避免 60 余个业务请求逐个维护令牌请求头。
 import { authenticatedFetch as fetch, getAccessToken } from "./authStorage";
 import type {
@@ -1024,6 +1041,72 @@ export function motionTransferResultUrl(taskId: string, download = false) {
   const suffix = download ? "?download=true" : "";
   return `${apiBaseUrl}/api/media-studio/motion-transfer/tasks/${taskId}/result${suffix}`;
 }
+
+/** 只把携带版本与路径的 409 当作并发改稿。重复审批等普通 409 保留后端原文。 */
+export class ProposalConflictError extends Error {
+  constructor(readonly conflict: ConflictInfo) {
+    super(conflict.message);
+  }
+}
+
+function queryString(values: Record<string, string | number | undefined>) {
+  const params = new URLSearchParams();
+  Object.entries(values).forEach(([key, value]) => {
+    if (value !== undefined && value !== "") params.set(key, String(value));
+  });
+  return params.size ? "?" + params.toString() : "";
+}
+
+async function directorRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(apiBaseUrl + "/api" + path, init);
+  if (response.ok) return (await response.json()) as T;
+  const body = await response.json().catch(() => null);
+  const detail = body?.detail;
+  if (response.status === 409 && typeof detail?.expected_hash === "string" && "current_value" in detail) {
+    throw new ProposalConflictError(detail as ConflictInfo);
+  }
+  const message = Array.isArray(detail)
+    ? detail.map((item) => item.msg).join("；")
+    : (detail?.message ?? detail);
+  throw new Error(typeof message === "string" ? message : "请求失败（HTTP " + response.status + "）");
+}
+
+function postJson(value: unknown): RequestInit {
+  return { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) };
+}
+const directorRoot = "/director-agent";
+export const createDirectorRun = (body: RunRequest) =>
+  directorRequest<DirectorRun>(directorRoot + "/runs", postJson(body));
+export const listDirectorRuns = (
+  filters: { project_id?: string; mode?: Mode; status?: RunStatus } = {},
+  signal?: AbortSignal,
+) => directorRequest<DirectorRun[]>(directorRoot + "/runs" + queryString(filters), { signal });
+export const getDirectorRunDetail = (id: string, signal?: AbortSignal) =>
+  directorRequest<RunDetail>(directorRoot + "/runs/" + encodeURIComponent(id), { signal });
+export const resumeDirectorRun = (id: string) =>
+  directorRequest<DirectorRun>(directorRoot + "/runs/" + encodeURIComponent(id) + "/resume", {
+    method: "POST",
+  });
+export const applyDirectorProposal = (id: string) =>
+  directorRequest<Proposal>(directorRoot + "/proposals/" + encodeURIComponent(id) + "/apply", {
+    method: "POST",
+  });
+export const rejectDirectorProposal = (id: string, reason = "") =>
+  directorRequest<Proposal>(
+    directorRoot + "/proposals/" + encodeURIComponent(id) + "/reject",
+    postJson({ reason }),
+  );
+export const searchKnowledge = (
+  filters: { q: string; corpus_type?: Corpus; age_band?: Age; top_k?: number },
+  signal?: AbortSignal,
+) => directorRequest<KnowledgeHit[]>("/knowledge/search" + queryString(filters), { signal });
+export const seedKnowledge = () => directorRequest<SeedResult>("/knowledge/seed", { method: "POST" });
+export const getHarnessOverview = (signal?: AbortSignal) =>
+  directorRequest<HarnessOverview>("/harness/metrics/overview", { signal });
+export const listTeacherPreferences = (scope?: Scope, signal?: AbortSignal) =>
+  directorRequest<Preference[]>("/memories/preferences" + queryString({ scope }), { signal });
+export const getRehearsalLedger = (id: string, signal?: AbortSignal) =>
+  directorRequest<RehearsalLedger>("/projects/" + encodeURIComponent(id) + "/rehearsal-ledger", { signal });
 
 async function readApiError(response: Response) {
   try {

@@ -56,7 +56,7 @@ class DirectorModel:
                 calls.append(args if action == "patches" else {"name": call.function.name, "arguments": args})
             result = {"calls" if action == "patches" else "probes": calls}
         elif action == "patches":
-            if json.loads(choice.message.content or "{}") != {"calls": []}:
+            if json.loads(self.client._strip_json_fence(choice.message.content or "{}")) != {"calls": []}:
                 raise ValueError("未返回工具调用或明确的空提案清单")
             result = {"calls": []}
         else:
