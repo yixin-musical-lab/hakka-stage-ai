@@ -7,6 +7,8 @@ from app.guardrail_engine import NOTES
 from app.model_router import extract_usage
 
 
+MAX_PLAN_PROBES = 4
+
 METHODS = {
     "musical_script": "generate_musical_script",
     "song_adaptation": "generate_song_adaptation",
@@ -49,7 +51,11 @@ class DirectorModel:
         if getattr(choice.message, "tool_calls", None):
             allowed = {schema["function"]["name"] for schema in tools or []}
             calls = []
-            for call in choice.message.tool_calls:
+            # 原生工具调用也先截断，预算之外的参数既不解析也不执行。提案仍逐条核验。
+            tool_calls = choice.message.tool_calls
+            if action == "plan":
+                tool_calls = tool_calls[:MAX_PLAN_PROBES]
+            for call in tool_calls:
                 if call.function.name not in allowed:
                     raise ValueError("当前阶段返回了未授权工具")
                 args = json.loads(call.function.arguments)

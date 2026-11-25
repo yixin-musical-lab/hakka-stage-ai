@@ -156,6 +156,18 @@ class HybridRagTests(unittest.TestCase):
         self.assertFalse(verify_citations("错误 [HK-999]", [sole])["valid"])
         self.assertFalse(verify_citations("[HK-009]", [sole])["valid"])
 
+    def test_citation_punctuation_bare_codes_and_excerpt_pairing(self):
+        hits = {"SF-009": "屈膝停顿，避免硬地跪跳", "SF-010": "维持一臂间距"}
+        valid = verify_citations("依据（SF-009）、SF-009/SF-010以及[SF-010]。", hits)
+        self.assertTrue(valid["valid"])
+        self.assertEqual(valid["checked_count"], 4)
+        report = verify_citations({"notes": "依据（SF-009）及HK-999",
+            "citations": [{"chunk_code": "（SF-010）", "excerpt": "月下山歌轮唱"}]}, hits)
+        self.assertEqual(report["invalid_codes"], ["HK-999", "SF-010"])
+        self.assertEqual(report["checks"][-1]["reason"], "excerpt_mismatch")
+        self.assertEqual(verify_citations("xSF-009 SF-0091 SF-009_suffix", hits)["checked_count"], 0)
+        self.assertFalse(verify_citations("[SF-09]", hits)["valid"])
+
     def test_auto_fallback_does_not_rewrite_unchanged_chunks_during_outage(self):
         sync_seed(self.db, self.encoder)
         self.db.commit()

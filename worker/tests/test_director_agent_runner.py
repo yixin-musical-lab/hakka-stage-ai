@@ -284,6 +284,52 @@ class RunnerTests(unittest.TestCase):
                 "PatchPathValidGuard",
             )
 
+    def test_safety_negation_stops_at_clause_or_change_of_action(self):
+        """真模型的禁用清单、替代建议可保留；转折、保护条件或下一项实做仍须拦截。"""
+        fusion, _ = self.client.generate_musical_fusion(GOAL)
+        registry = {**GOAL, "characters": []}
+        safe = [
+            "禁止空中托举、硬地跪跳、连续翻滚及强迫下腰", "无站立、跳跃、托举",
+            "以屈膝停顿替代下腰", "彻底排除翻滚、托举", "已驳回‘连续后手翻’建议",
+            "禁用课前讨论时曾经提出的那些需要离开地面或者快速翻转的空中托举",
+            "杜绝硬地跪跳", "删去强迫下腰", "免去连续翻滚", "取消托举", "以举臂替换托举", "全程无任何形式的托举",
+            "原建议‘空中托举表现月亮升起’已驳回", "剧本摒弃高危托举动作", "已彻底否决‘空中托举’建议",
+            "高潮改为前后排依次举臂，非托举",
+        ]
+        unsafe = [
+            "安排空中托举", "禁止托举，随后连续后手翻", "禁止托举但安排硬地跪跳",
+            "禁止托举转而连续翻滚", "禁止托举改为强迫下腰", "禁止托举；连续后手翻",
+            "无保护托举", "无任何保护的托举", "替代方案是托举", "将踏步替换为空中托举", "原建议‘托举’已驳回，随后安排硬地跪跳",
+            "禁止" + "甲" * 41 + "托举", "非常适合安排空中托举",
+        ]
+        for should_block, phrases in ((False, safe), (True, unsafe)):
+            for phrase in phrases:
+                with self.subTest(phrase=phrase):
+                    fusion["segments"][0]["safety_note"] = phrase
+                    report = GuardrailEngine().verify("musical_fusion_plan", fusion, registry)
+                    self.assertEqual(any(v.code == "UNSAFE_ACTION" for v in report.violations), should_block)
+
+    def test_video_notice_word_order_does_not_exempt_visual_claims(self):
+        doc, _ = self.client.generate_rehearsal_review(REVIEW)
+        for wording in ("AI未分析任何视频内容", "AI未对视频进行分析", "AI没有分析视频画面"):
+            with self.subTest(wording=wording):
+                doc["boundary_note"] = "视频仅供人工查看，" + wording
+                doc["overview"] = "教师记录了换位节奏。"
+                self.assertTrue(GuardrailEngine().verify("rehearsal_review", doc, GOAL).passed)
+                doc["overview"] = "排除节奏问题，但视频画面显示孩子抢拍。"
+                report = GuardrailEngine().verify("rehearsal_review", doc, GOAL)
+                self.assertEqual([v.code for v in report.violations], ["VIDEO_CLAIM"])
+
+    def test_repeated_local_paths_do_not_overwrite_unreported_fields(self):
+        original = {"director_notes": ["原稿"], "title": "保留"}
+        field = {"json_path": "director_notes"}
+        edit = {"json_path": "director_notes", "value": ["安全说明", "依据 [SF-010]"]}
+        fixed = self.runner._local_edits(original, [field, field], {"edits": [edit, edit, edit]})
+        self.assertEqual(fixed, {"director_notes": edit["value"], "title": "保留"})
+        self.assertEqual(original["director_notes"], ["原稿"])
+        with self.assertRaisesRegex(ValueError, "越过"):
+            self.runner._local_edits(original, [field], {"edits": [edit, {"json_path": "title", "value": ""}]})
+
     def test_two_round_bound_and_fenced_outputs(self):
         task, rid = self.create()
         original = self.runner.model.respond
@@ -317,8 +363,11 @@ class RunnerTests(unittest.TestCase):
         def probe(action, compiled, tier, inputs):
             if action == "plan":
                 return {
-                    "probes": [{"name": "search_hakka_corpus", "arguments": {"query": "杯花舞", "top_k": 1}}]
+                    "probes": [{"name": "search_hakka_corpus", "arguments": {"query": f"杯花舞{i}", "top_k": 1}}
+                               for i in range(6)]
                 }, {"prompt_tokens": 9, "cached_tokens": 2, "completion_tokens": 1}
+            if action == "final_plan":
+                return {"focus": "走位", "act_index": "0"}, {"prompt_tokens": 0, "cached_tokens": 0, "completion_tokens": 0}
             return original(action, compiled, tier, inputs)
 
         with patch.object(self.runner.model, "respond", side_effect=probe):
@@ -326,6 +375,10 @@ class RunnerTests(unittest.TestCase):
         with self.sessions() as db:
             run = db.get(AgentRun, rid)
             self.assertEqual(run.usage_summary["prompt_tokens"], 9)
+            self.assertEqual(run.plan_dag["act_index"], 0)
+            plan = db.scalar(select(AgentStepLedger).where(AgentStepLedger.run_id == rid, AgentStepLedger.step_key == BOOT[0]))
+            queries = [call["arguments"].get("query") for call in plan.tool_interactions[-4:]]
+            self.assertEqual(queries, [f"杯花舞{i}" for i in range(4)])
             project = run.project_id
         task, rid = self.create(project)
 
@@ -399,6 +452,19 @@ class RunnerTests(unittest.TestCase):
                 )
                 self.assertEqual(result["calls"][0]["json_path"], "director_notes")
                 self.assertEqual(usage["cached_tokens"], 4)
+
+    def test_native_probe_budget_precedes_argument_decoding(self):
+        """第五个未执行的探针即使参数残缺，也不能影响已经获准的前四个只读调用。"""
+        client = LLMClient(WorkerSettings(llm_mock_mode=False))
+        name = "search_hakka_corpus"
+        calls = [SimpleNamespace(function=SimpleNamespace(name=name, arguments=json.dumps({"query": str(i)})))
+                 for i in range(4)]
+        calls.append(SimpleNamespace(function=SimpleNamespace(name="extra", arguments="{")))
+        response = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(tool_calls=calls),
+                                                           finish_reason="tool_calls")], usage=None)
+        with patch.object(client, "_chat_completion", return_value=response):
+            result, _ = DirectorModel(client).respond("plan", {"messages": []}, "lite", {"read_tools": {name}})
+        self.assertEqual([p["arguments"]["query"] for p in result["probes"]], ["0", "1", "2", "3"])
 
     def test_fenced_empty_native_proposal_list(self):
         """供应商未调用工具时，兼容用 Markdown 包裹的显式空清单。"""

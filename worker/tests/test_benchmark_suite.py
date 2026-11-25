@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 
 from app.config import WorkerSettings
 from app.director_agent import DirectorAgentRunner
+from app.director_model import DirectorModel
 from app.llm_client import LLMClient
 
 from evals.fixtures import STEP, bootstrap_goal, create_run, ledger
@@ -138,6 +139,43 @@ runpy.run_module('evals.run_benchmark', run_name='__main__')"""
                 self.assertEqual(
                     payload["goal"]["related_scene"], script["acts"][case["context"]["act_index"]]["name"]
                 )
+
+    def test_failed_live_agent_keeps_ledger_and_scrubs_diagnostics(self):
+        engine, sessions, _ = create_lab()
+        self.addCleanup(engine.dispose)
+        case = self.cases[0]
+        secret = "synthetic-credential-for-redaction"
+        client = LLMClient(WorkerSettings(llm_mock_mode=True, qwen_api_key=secret))
+        original = DirectorModel.respond
+
+        def stubborn(model, action, compiled, tier, inputs):
+            doc, usage = original(model, action, compiled, tier, inputs)
+            if action == "musical_script":
+                doc["acts"][0]["dialogues"][0]["role_name"] = secret
+            if action == "revise":
+                for edit in doc["edits"]:
+                    edit["value"] = secret
+            return doc, usage
+
+        with patch.object(DirectorModel, "respond", stubborn):
+            ids = create_run(sessions, bootstrap_goal(case))
+            result = live.run_agent(sessions, ids, client, case)
+        self.assertFalse(result["final_pass"])
+        self.assertEqual(result["error_type"], "ValueError")
+        self.assertIn("两轮局部修复", result["error_detail"])
+        self.assertEqual(result["failed_steps"], ["generate_script.repair.2"])
+        for step in ("generate_script.verify", "generate_script.repair.1", "generate_script.repair.2"):
+            self.assertFalse(result["reports"][step]["passed"])
+            self.assertEqual(result["reports"][step]["violations"][0]["actual"], "[已脱敏]")
+        self.assertNotIn(secret, json.dumps(result))
+
+        # 解析失败时甚至没有首个 guardrail_report，也要给出具体失败步骤和安全的运行错误。
+        ids = create_run(sessions, bootstrap_goal(case))
+        with patch.object(DirectorModel, "respond", side_effect=ValueError("规划失败 " + secret)):
+            result = live.run_agent(sessions, ids, client, case)
+        self.assertEqual(result["failed_steps"], ["plan_and_retrieve"])
+        self.assertIn("plan_and_retrieve", result["reports"])
+        self.assertEqual(result["error_detail"], "规划失败 [已脱敏]")
 
     def test_live_arms_use_real_protocol_with_recorded_responses(self):
         # 录制既有离线模型的业务候选，仅替换云端传输。两臂各自组装消息、走正式解析/计量及评分。

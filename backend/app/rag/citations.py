@@ -9,13 +9,15 @@ from pydantic import BaseModel
 from app.rag.embedding import normalized, tokens
 
 
-BRACKET = re.compile(r"\[((?:HK|SF|EX)-[^\]\r\n]*)\]", re.I)
+# 优先整段处理方括号，保留旧版对 [HK-12] 等畸形编号的拒绝。ASCII 词界允许中文紧邻裸编号，
+# 又不会把标识符 XHK-001 或 SF-0090 的一部分当成证据。两个分支互斥，每处引用只计一次。
+REFERENCE = re.compile(r"\[((?:HK|SF|EX)-[^\]\r\n]*)\]|\b((?:HK|SF|EX)-[0-9]{3})\b", re.I | re.ASCII)
 CODE = re.compile(r"(?:HK|SF|EX)-[0-9]{3}\Z")
 EXCERPT_FIELDS = ("excerpt", "quote", "snippet", "source_excerpt")
 
 
 def verify_citations(text_or_payload, allowed_chunks) -> dict:
-    """支持正文方括号引用、citations 字符串列表及 {chunk_code, excerpt} 引用对象。
+    """支持方括号、中文圆括号和裸编号，以及带独立摘录的结构化引用。
 
     返回每处引用的核验结果及失败原因。没有引用时 checked_count 为零，
     Phase 4 可按步骤另行要求至少一条。分词覆盖率只衡量摘录的文本依据。
@@ -65,10 +67,10 @@ def verify_citations(text_or_payload, allowed_chunks) -> dict:
         elif is_dataclass(value) and not isinstance(value, type):
             value = asdict(value)
         if isinstance(value, str):
-            codes = BRACKET.findall(value)
-            for code in codes:
-                check(code)
-            if citation and not codes:
+            references = list(REFERENCE.finditer(value))
+            for ref in references:
+                check(ref.group(1) or ref.group(2))
+            if citation and not references:
                 check(value)
         elif isinstance(value, (list, tuple)):
             for item in value:
@@ -78,9 +80,13 @@ def verify_citations(text_or_payload, allowed_chunks) -> dict:
             key = next((k for k in keys if isinstance(value.get(k), str)), None)
             if key is not None:
                 ref = value[key]
-                match = BRACKET.fullmatch(ref.strip())
+                # 单个引用对象中的摘录只与该对象的编号配对；包裹编号的标点不参与重合度计算。
+                ref = ref.strip()
+                if (ref.startswith("（") and ref.endswith("）")) or (ref.startswith("(") and ref.endswith(")")):
+                    ref = ref[1:-1].strip()
+                match = REFERENCE.fullmatch(ref)
                 excerpt = next((value[k] for k in EXCERPT_FIELDS if k in value), None)
-                check(match.group(1) if match else ref, excerpt)
+                check((match.group(1) or match.group(2)) if match else ref, excerpt)
             elif citation:
                 check("")
             for name, child in value.items():

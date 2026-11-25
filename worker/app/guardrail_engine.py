@@ -35,8 +35,20 @@ RISK = re.compile(r"空中托举|托举|连续后手翻|硬地跪跳|闭灯奔�
 VIDEO = re.compile(
     r"(?:从|根据)?视频(?:画面|中)?(?:可以|可|能)?(?:看到|看出|可见|显示|发现)|(?:通过|根据)(?:对)?(?:排练)?视频分析(?:得出|判断|确认|发现)|分析视频(?:画面)?(?:得出|发现|可见)|视频(?:的)?第?\s*[\d零一二三四五六七八九十百.]+\s*秒[^，。；]{0,24}(?:动作|姿势|不标准|错误)"
 )
+# 顿号属于同一动作清单；标点、转折和后续指令会开启新的判断范围。
+CLAUSE_BREAK = re.compile(r"[，,。.;；!?！？\n]|但|却|改为|转而|然后|随后|接着|接下来|并(?:安排|执行|进行|要求)")
+# 只消去被明确驳回的引号内原建议；引号外的下一项安排照常检查。
+REJECTED_QUOTE = re.compile(r"(?:原)?建议(?:‘[^’\n]*’|“[^”\n]*”)(?:已|已被)驳回")
 NEGATION = re.compile(
-    r"(?:禁止|不得|避免|切勿|严禁|取消|不要|不能|不应|不做|未|没有|不可|不安排)[^，,。；;！？但却转改]{0,14}$"
+    r"(?:禁止|不得|避免|切勿|严禁|禁用|杜绝|取消|不要|不能|不应|不做|未|没有|不可|不安排|"
+    r"排除|驳回|否决|摒弃|非(?=$)|(?:替代|替换)(?!为|成|方案|演员)|删去|免去|绝不依赖|"
+    r"无(?:任何(?:形式的)?)?(?=$|[‘“「]|站立|跳跃|旋转|跪跳|翻滚|托举|下腰|空中|硬地|连续|强迫|高危动作))"
+    r".{0,40}\Z"
+)
+# 视频事实声明只认针对“看见/分析”的否定，安全动作的“替代、无”等词不能豁免视觉断言。
+VIDEO_NEGATION = re.compile(r"(?:禁止|不得|避免|切勿|严禁|取消|不要|不能|不应|不做|未|没有|不可|不安排).{0,14}\Z")
+AI_VIDEO_NOTICE = re.compile(
+    r"AI\s*(?:未|没有|不)\s*(?:(?:对)?(?:任何)?视频(?:内容|画面)?(?:进行)?分析|分析(?:过)?(?:任何)?视频)", re.I
 )
 
 
@@ -180,10 +192,9 @@ class GuardrailEngine:
                         "调整队形人数，不超过实际演员数",
                     )
             if young or small:
-                for match in RISK.finditer(value):
-                    clause = re.split(
-                        r"然后|随后|接着|接下来|并(?:安排|执行|进行|要求)|但|改为", value[: match.start()]
-                    )[-1]
+                action_text = REJECTED_QUOTE.sub("。", value)
+                for match in RISK.finditer(action_text):
+                    clause = CLAUSE_BREAK.split(action_text[: match.start()])[-1]
                     if not NEGATION.search(clause):
                         add(
                             "UNSAFE_ACTION",
@@ -195,14 +206,14 @@ class GuardrailEngine:
                         )
                         break
             if candidate_type == "rehearsal_review" and any(
-                not NEGATION.search(value[: m.start()]) for m in VIDEO.finditer(value)
+                not VIDEO_NEGATION.search(CLAUSE_BREAK.split(value[: m.start()])[-1]) for m in VIDEO.finditer(value)
             ):
                 add("VIDEO_CLAIM", "VideoBoundaryGuard", path, "只引用人工观察", value, "删除未经观察的画面判断")
         if candidate_type == "rehearsal_review":
             note = doc["boundary_note"]
             if not (
                 re.search(r"视频.{0,12}(?:仅供|只供|仅用于|只用于)人工(?:查看|回看|观看)", note)
-                and re.search(r"AI\s*(?:未|没有)(?:对视频进行分析|分析视频)", note, re.I)
+                and AI_VIDEO_NOTICE.search(note)
             ):
                 add(
                     "VIDEO_NOTICE",

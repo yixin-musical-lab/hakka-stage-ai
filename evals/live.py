@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from time import perf_counter
 
 from app.config import WorkerSettings, get_settings
@@ -186,7 +187,24 @@ def baseline(client, payload):
     return {"first_pass": passed, "final_pass": passed, "reports": checks}
 
 
-def run_agent(sessions, ids, client, case):
+LIVE_ERRORS = (OpenAIError, ValueError, RuntimeError, KeyError, TypeError, IndexError)
+
+
+def _safe_diagnostics(value, settings):
+    """护栏的 actual/expected 也可能引用模型原文，逐个清洗 JSON 字符串，保留字段类型和违规路径。"""
+    if isinstance(value, dict):
+        return {_safe_diagnostics(k, settings): _safe_diagnostics(v, settings) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_safe_diagnostics(item, settings) for item in value]
+    if isinstance(value, str):
+        for key in (settings.qwen_api_key, settings.deepseek_api_key):
+            if key:
+                value = value.replace(key, "[已脱敏]")
+        return re.sub(r"(?i)\b(?:bearer\s+[^\s,;'\"}\]]+|sk-[a-z0-9_-]+)", "[已脱敏]", value)
+    return value
+
+
+def _execute_agent(sessions, ids, client, case):
     runner = DirectorAgentRunner(client, sessions)
     # 故障只发生在指定生成回调之前。恢复路径重新领取正式租约，保留所有已完成步骤。
     fault = case.get("interrupt_before")
@@ -212,16 +230,36 @@ def run_agent(sessions, ids, client, case):
             db.get(AiTask, ids[0]).status = "PENDING"
             db.get(AgentRun, ids[1]).status = "PLANNING"
         DirectorAgentRunner(client, sessions).run(*ids)
+
+
+def run_agent(sessions, ids, client, case):
+    # runner 抛错前已提交失败步骤和结束状态，另开只读会话恢复账本；恢复重试中的失败也走同一路径。
+    error = None
+    try:
+        _execute_agent(sessions, ids, client, case)
+    except LIVE_ERRORS as exc:
+        error = exc
     rows = ledger(sessions, ids[1])
-    checks = {s.step_key: s.guardrail_report for s in rows if s.guardrail_report}
+    checks = {s.step_key: s.guardrail_report for s in rows if s.status in {"COMPLETED", "FAILED"}}
     with sessions() as db:
         run = db.get(AgentRun, ids[1])
         initial = DIAG[1:] if run.project_id and run.mode == "rehearsal_diagnose_patch" else BOOT[1:]
-        return {
+        result = {
             "first_pass": all(checks.get(k + ".verify", {}).get("passed", False) for k in initial),
-            "final_pass": run.status in {"AWAITING_APPROVAL", "SUCCEEDED"},
+            "final_pass": error is None and run.status in {"AWAITING_APPROVAL", "SUCCEEDED"},
             "reports": checks,
         }
+        if error is not None or run.status == "FAILED":
+            # 供应商异常仅保留类型与状态码；业务异常保留运行主表的中文原因和具体失败步骤。
+            detail = run.error_message or "运行未记录失败原因"
+            if isinstance(error, OpenAIError):
+                detail = f"供应商请求失败（{getattr(error, 'status_code', None) or type(error).__name__}）"
+            result.update(
+                error_type=type(error).__name__ if error is not None else "RunFailed",
+                failed_steps=[s.step_key for s in rows if s.status == "FAILED"],
+                error_detail=detail,
+            )
+        return _safe_diagnostics(result, client.settings)
 
 
 def evaluate(cases, sessions, settings):
@@ -240,7 +278,7 @@ def evaluate(cases, sessions, settings):
                 value = (
                     baseline(client, payload) if arm == "baseline" else run_agent(sessions, ids, client, case)
                 )
-            except (OpenAIError, ValueError, RuntimeError, KeyError, TypeError, IndexError) as exc:
+            except LIVE_ERRORS as exc:
                 # 第三方异常消息可能带鉴权信息；只存类型，错误样本按未通过计入，两臂独立完成。
                 value = {"first_pass": False, "final_pass": False, "error_type": type(exc).__name__}
             row[arm] = {
