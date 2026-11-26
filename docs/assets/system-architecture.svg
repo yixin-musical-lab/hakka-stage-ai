@@ -1,0 +1,246 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" role="img" aria-labelledby="sys-title sys-desc">
+  <title id="sys-title">客韵智演（hakka-stage-ai）系统总体架构图</title>
+  <desc id="sys-desc">展示 React 工作台、FastAPI API 服务、PostgreSQL pgvector、Redis、MinIO、Python Worker 以及外部大模型与多模态媒体服务的 6 服务解耦架构。</desc>
+  <defs>
+    <style>
+      .f { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .title { font-size: 21px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 12.5px; font-weight: 400; fill: #475569; }
+      .layer-title { font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .layer-sub { font-size: 11px; font-weight: 400; fill: #64748B; }
+      .card-title { font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .card-desc { font-size: 11px; font-weight: 400; fill: #475569; }
+      .pill { font-size: 10.5px; font-weight: 600; }
+      .arrow-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+      .footer-text { font-size: 11.5px; font-weight: 600; fill: #E2E8F0; }
+      .footer-dot { font-size: 11.5px; font-weight: 700; fill: #38BDF8; }
+    </style>
+    <filter id="shadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="worker-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F0FDFA"/>
+      <stop offset="100%" stop-color="#ECFEFF"/>
+    </linearGradient>
+    <linearGradient id="footer-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="6" y="6" width="1188" height="768" rx="18" fill="url(#bg-grad)" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="36" y="28" width="6" height="44" rx="3" fill="#0D9488"/>
+  <text x="54" y="49" class="f title">客韵智演（hakka-stage-ai）· 系统总体架构</text>
+  <text x="54" y="70" class="f subtitle">6 服务容器化全栈解耦 · React + FastAPI + PostgreSQL (pgvector:pg16) + Redis 7 + MinIO + Python Worker</text>
+
+  <!-- Top-Right Badges -->
+  <rect x="852" y="34" width="144" height="28" rx="14" fill="#CCFBF1" stroke="#5EEAD4"/>
+  <text x="924" y="52" text-anchor="middle" class="f pill" fill="#0F766E">agent-harness 进阶分支</text>
+  <rect x="1008" y="34" width="156" height="28" rx="14" fill="#E0E7FF" stroke="#A5B4FC"/>
+  <text x="1086" y="52" text-anchor="middle" class="f pill" fill="#3730A3">Docker Compose · 6 服务</text>
+
+  <!-- ==================== LAYER 1: FRONTEND ==================== -->
+  <rect x="36" y="92" width="1128" height="106" rx="12" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#shadow)"/>
+  <rect x="36" y="92" width="8" height="106" rx="4" fill="#4F46E5"/>
+  <rect x="56" y="104" width="24" height="19" rx="5" fill="#4F46E5"/>
+  <text x="68" y="117.5" text-anchor="middle" class="f pill" fill="#FFFFFF">01</text>
+  <text x="88" y="118" class="f layer-title">前端工作台层</text>
+  <text x="180" y="118" class="f layer-sub">React + Vite + TypeScript + shadcn/ui · 面向教师 / 编导 / 学生</text>
+
+  <!-- L1 Cards -->
+  <rect x="56" y="132" width="258" height="54" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="70" y="153" class="f card-title">教学与排演工作台</text>
+  <text x="70" y="172" class="f card-desc">教案 / 多版本对照 / 剧本 / 训练卡 / 复盘</text>
+
+  <rect x="332" y="132" width="258" height="54" rx="8" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.3"/>
+  <text x="346" y="153" class="f card-title" fill="#0F766E">总编导 Agent 联创台</text>
+  <text x="346" y="172" class="f card-desc">单句建剧 · 按幕改稿 · 提案 Diff 审批</text>
+
+  <rect x="608" y="132" width="258" height="54" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="622" y="153" class="f card-title">多模态媒体工作台</text>
+  <text x="622" y="172" class="f card-desc">Wan 2.2 动作模仿 · Wan 2.7 视频 · 生图</text>
+
+  <rect x="884" y="132" width="258" height="54" rx="8" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="1.3"/>
+  <text x="898" y="153" class="f card-title" fill="#3730A3">Harness 可观测看板</text>
+  <text x="898" y="172" class="f card-desc">Trace 追踪 · 护栏指标 · Myers 保留率</text>
+
+  <!-- Arrows L1 -> L2 -->
+  <line x1="340" y1="198" x2="340" y2="230" stroke="#475569" stroke-width="1.7" marker-end="url(#arr-slate)"/>
+  <rect x="206" y="203" width="268" height="20" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="340" y="216.5" text-anchor="middle" class="f arrow-label">REST API · Bearer JWT · X-Trace-Id 透传</text>
+
+  <line x1="860" y1="198" x2="860" y2="230" stroke="#475569" stroke-width="1.7" marker-end="url(#arr-slate)"/>
+  <rect x="734" y="203" width="252" height="20" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="860" y="216.5" text-anchor="middle" class="f arrow-label">后端鉴权代理 · HTTP Range 流式播放</text>
+
+  <!-- ==================== LAYER 2: FASTAPI ==================== -->
+  <rect x="36" y="234" width="1128" height="114" rx="12" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#shadow)"/>
+  <rect x="36" y="234" width="8" height="114" rx="4" fill="#2563EB"/>
+  <rect x="56" y="246" width="24" height="19" rx="5" fill="#2563EB"/>
+  <text x="68" y="259.5" text-anchor="middle" class="f pill" fill="#FFFFFF">02</text>
+  <text x="88" y="260" class="f layer-title">FastAPI API 服务层</text>
+  <text x="218" y="260" class="f layer-sub">uv 依赖隔离 · 18 组 OpenAPI 路由 · 总路由层强制 Bearer 鉴权与 UTC 时间契约</text>
+
+  <!-- L2 Cards -->
+  <rect x="56" y="274" width="258" height="62" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="70" y="295" class="f card-title">核心业务与账号管理</text>
+  <text x="70" y="313" class="f card-desc">教案 / 剧本 / 排练 / 练习全流程接口</text>
+  <text x="70" y="328" class="f card-desc">单条及 1-50 账号整批事务原子创建</text>
+
+  <rect x="332" y="274" width="258" height="62" rx="8" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.3"/>
+  <text x="346" y="295" class="f card-title" fill="#0F766E">编导运行与并发审批流</text>
+  <text x="346" y="313" class="f card-desc">先运行后目标固定锁序 + 乐观锁校验</text>
+  <text x="346" y="328" class="f card-desc">外部修改返 409 · 不相交路径 Rebase</text>
+
+  <rect x="608" y="274" width="258" height="62" rx="8" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="1.3"/>
+  <text x="622" y="295" class="f card-title" fill="#3730A3">RAG、记忆与 Harness 路由</text>
+  <text x="622" y="313" class="f card-desc">混合检索 · 知识灌库 · 偏好与排练账本</text>
+  <text x="622" y="328" class="f card-desc">链路聚合指标 · Myers 编辑保留率打点</text>
+
+  <rect x="884" y="274" width="258" height="62" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="898" y="295" class="f card-title">私有媒体代理与回源网关</text>
+  <text x="898" y="313" class="f card-desc">2h 时效签名 URL 供百炼安全回源</text>
+  <text x="898" y="328" class="f card-desc">隐藏 MinIO 桶路径 · 鉴权代理分发</text>
+
+  <!-- Arrows L2 -> L3 -->
+  <line x1="210" y1="348" x2="210" y2="382" stroke="#2563EB" stroke-width="1.7" marker-end="url(#arr-blue)"/>
+  <rect x="116" y="354" width="188" height="20" rx="10" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="210" y="367.5" text-anchor="middle" class="f arrow-label" fill="#1D4ED8">ORM 读写 · 混合检索查询</text>
+
+  <line x1="424" y1="348" x2="424" y2="382" stroke="#0D9488" stroke-width="1.7" marker-end="url(#arr-teal)"/>
+  <rect x="336" y="354" width="176" height="20" rx="10" fill="#F0FDFA" stroke="#99F6E4"/>
+  <text x="424" y="367.5" text-anchor="middle" class="f arrow-label" fill="#0F766E">异步任务入队 (Redis)</text>
+
+  <line x1="940" y1="348" x2="940" y2="382" stroke="#0D9488" stroke-width="1.7" marker-end="url(#arr-teal)"/>
+  <rect x="838" y="354" width="204" height="20" rx="10" fill="#F0FDFA" stroke="#99F6E4"/>
+  <text x="940" y="367.5" text-anchor="middle" class="f arrow-label" fill="#0F766E">Trace 透传 · 编导运行触发</text>
+
+  <!-- ==================== LAYER 3: INFRA + WORKER ==================== -->
+  <!-- Left Panel: Storage Infra -->
+  <rect x="36" y="386" width="504" height="196" rx="12" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#shadow)"/>
+  <rect x="36" y="386" width="8" height="196" rx="4" fill="#0284C7"/>
+  <rect x="56" y="398" width="24" height="19" rx="5" fill="#0284C7"/>
+  <text x="68" y="411.5" text-anchor="middle" class="f pill" fill="#FFFFFF">03</text>
+  <text x="88" y="412" class="f layer-title">数据与存储基础设施层</text>
+  <text x="230" y="412" class="f layer-sub">持久化 · 向量检索 · 队列 · 私有对象</text>
+
+  <!-- PG Box -->
+  <rect x="56" y="426" width="468" height="74" rx="8" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.3"/>
+  <text x="70" y="446" class="f card-title" fill="#0369A1">PostgreSQL 16（pgvector/pgvector:pg16）</text>
+  <rect x="70" y="456" width="114" height="24" rx="5" fill="#FFFFFF" stroke="#BAE6FD"/>
+  <text x="127" y="472" text-anchor="middle" class="f pill" fill="#0369A1">业务主表与版本快照</text>
+  <rect x="192" y="456" width="166" height="24" rx="5" fill="#FFFFFF" stroke="#BAE6FD"/>
+  <text x="275" y="472" text-anchor="middle" class="f pill" fill="#0369A1">HNSW + tsvector 混合索引</text>
+  <rect x="366" y="456" width="146" height="24" rx="5" fill="#FFFFFF" stroke="#BAE6FD"/>
+  <text x="439" y="472" text-anchor="middle" class="f pill" fill="#0369A1">检查点・偏好・排练账本</text>
+
+  <!-- Redis Box -->
+  <rect x="56" y="510" width="226" height="58" rx="8" fill="#FFF7ED" stroke="#FDBA74"/>
+  <text x="70" y="531" class="f card-title" fill="#C2410C">Redis 7 异步任务队列</text>
+  <text x="70" y="550" class="f card-desc">AI 编排 / 生成 / 媒体任务削峰排队</text>
+
+  <!-- MinIO Box -->
+  <rect x="298" y="510" width="226" height="58" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="312" y="531" class="f card-title">MinIO 私有对象存储</text>
+  <text x="312" y="550" class="f card-desc">排练视频 / Wan 素材私有桶与转存</text>
+
+  <!-- Horizontal Connectors Infra <-> Worker -->
+  <line x1="542" y1="462" x2="576" y2="462" stroke="#0284C7" stroke-width="1.8" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+  <line x1="542" y1="538" x2="576" y2="538" stroke="#0D9488" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+  <!-- Right Panel: Python Worker -->
+  <rect x="580" y="386" width="584" height="196" rx="12" fill="url(#worker-grad)" stroke="#5EEAD4" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="580" y="386" width="8" height="196" rx="4" fill="#0D9488"/>
+  <rect x="600" y="398" width="24" height="19" rx="5" fill="#0D9488"/>
+  <text x="612" y="411.5" text-anchor="middle" class="f pill" fill="#FFFFFF">04</text>
+  <text x="632" y="412" class="f layer-title">Python Worker 异步执行与 Agent 引擎</text>
+  <text x="1148" y="412" text-anchor="end" class="f layer-sub">conda 独立环境 · 重依赖与 API 彻底解耦</text>
+
+  <!-- Agent Engine Box -->
+  <rect x="600" y="426" width="548" height="74" rx="8" fill="#FFFFFF" stroke="#14B8A6" stroke-width="1.4"/>
+  <text x="614" y="446" class="f card-title" fill="#0F766E">受控总编导 Agent 引擎（Plan-Execute-Verify 有界 DAG）</text>
+  <rect x="614" y="456" width="124" height="24" rx="5" fill="#CCFBF1"/>
+  <text x="676" y="472" text-anchor="middle" class="f pill" fill="#0F766E">lease_epoch CAS</text>
+  <rect x="746" y="456" width="128" height="24" rx="5" fill="#CCFBF1"/>
+  <text x="810" y="472" text-anchor="middle" class="f pill" fill="#0F766E">ContextCompiler</text>
+  <rect x="882" y="456" width="126" height="24" rx="5" fill="#CCFBF1"/>
+  <text x="945" y="472" text-anchor="middle" class="f pill" fill="#0F766E">7 类探针 + 幂等补丁</text>
+  <rect x="1016" y="456" width="120" height="24" rx="5" fill="#FEF3C7"/>
+  <text x="1076" y="472" text-anchor="middle" class="f pill" fill="#B45309">6 护栏 + Pro 自愈</text>
+
+  <!-- Worker Sub-cards -->
+  <rect x="600" y="510" width="266" height="58" rx="8" fill="#FFFFFF" stroke="#99F6E4"/>
+  <text x="614" y="531" class="f card-title">结构化教学内容消费器</text>
+  <text x="614" y="550" class="f card-desc">教案 / 变体 / 剧本 / 唱段 / 排练复盘生成</text>
+
+  <rect x="882" y="510" width="266" height="58" rx="8" fill="#FFFFFF" stroke="#99F6E4"/>
+  <text x="896" y="531" class="f card-title">多模态异步任务轮询器</text>
+  <text x="896" y="550" class="f card-desc">状态轮询 · 超时兜底 · 产物自动转存 MinIO</text>
+
+  <!-- Arrows L3 -> L4 -->
+  <line x1="250" y1="582" x2="250" y2="614" stroke="#D97706" stroke-width="1.7" marker-end="url(#arr-amber)"/>
+  <rect x="148" y="587" width="204" height="20" rx="10" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="250" y="600.5" text-anchor="middle" class="f arrow-label" fill="#B45309">Embedding 1024d / 哈希回退</text>
+
+  <line x1="720" y1="582" x2="720" y2="614" stroke="#D97706" stroke-width="1.7" marker-end="url(#arr-amber)"/>
+  <rect x="602" y="587" width="236" height="20" rx="10" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="720" y="600.5" text-anchor="middle" class="f arrow-label" fill="#B45309">OpenAI 兼容接口 · Lite / Pro 路由</text>
+
+  <line x1="1015" y1="582" x2="1015" y2="614" stroke="#D97706" stroke-width="1.7" marker-end="url(#arr-amber)"/>
+  <rect x="913" y="587" width="204" height="20" rx="10" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="1015" y="600.5" text-anchor="middle" class="f arrow-label" fill="#B45309">原生异步媒体 API + 签名回源</text>
+
+  <!-- ==================== LAYER 4: EXTERNAL MODELS ==================== -->
+  <rect x="36" y="618" width="1128" height="94" rx="12" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#shadow)"/>
+  <rect x="36" y="618" width="8" height="94" rx="4" fill="#D97706"/>
+  <rect x="56" y="629" width="24" height="19" rx="5" fill="#D97706"/>
+  <text x="68" y="642.5" text-anchor="middle" class="f pill" fill="#FFFFFF">05</text>
+  <text x="88" y="643" class="f layer-title">外部大模型与多模态生态层</text>
+  <text x="260" y="643" class="f layer-sub">全部密钥与路由走环境变量配置 · 支持 Mock 零费用联调</text>
+
+  <!-- L4 Cards -->
+  <rect x="56" y="655" width="350" height="46" rx="8" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="70" y="674" class="f card-title" fill="#92400E">语义向量编码（RAG Embedding）</text>
+  <text x="70" y="692" class="f card-desc">百炼 text-embedding-v3 (1024 维) · 无 Key 自动回退哈希</text>
+
+  <rect x="425" y="655" width="350" height="46" rx="8" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="439" y="674" class="f card-title" fill="#92400E">对话与编导推理大模型（Lite / Pro）</text>
+  <text x="439" y="692" class="f card-desc">DeepSeek (v4-flash/pro) · 百炼 Qwen (3.6-flash / 3.7-max)</text>
+
+  <rect x="794" y="655" width="350" height="46" rx="8" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="808" y="674" class="f card-title" fill="#92400E">多模态音视频与动作迁移服务</text>
+  <text x="808" y="692" class="f card-desc">百炼 Wan 2.2 动作模仿 &amp; Wan 2.7 视频 · GRS AI · RunningHub</text>
+
+  <!-- ==================== FOOTER BAR ==================== -->
+  <rect x="36" y="726" width="1128" height="34" rx="8" fill="url(#footer-grad)"/>
+  <text x="600" y="747" text-anchor="middle" class="f footer-text">
+    6 服务 Docker Compose 一键编排
+    <tspan class="footer-dot">  ·  </tspan>
+    0 新增第三方依赖
+    <tspan class="footer-dot">  ·  </tspan>
+    全链路 X-Trace-Id 可观测
+    <tspan class="footer-dot">  ·  </tspan>
+    Backend 109 + Worker 78 自动化测试
+    <tspan class="footer-dot">  ·  </tspan>
+    50 例 Golden Benchmark 回归
+  </text>
+</svg>
